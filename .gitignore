@@ -6,3 +6,8 @@ dialogue-01-images/
 dialogues/
 dialogues-elevenlabs/
 run_sample01_xiaoxi.py
+run_story_yu.py
+run_story_yu2.py
+run_story_yu3.py
+story-yu/
+story-yu-subs.json
