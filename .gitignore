@@ -1,0 +1,7 @@
+__pycache__/
+build.py
+build_dialogues.py
+build_sample01.py
+dialogue-01-images/
+dialogues/
+dialogues-elevenlabs/
