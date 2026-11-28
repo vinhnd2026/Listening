@@ -96,7 +96,7 @@ body.hide-trans .story-trans { display: none; }
 }
 </style>
 </head>
-<body class="hide-trans">
+<body class="hide-trans hide-pinyin">
 <div class="wrap">
   <div class="player paused" id="player-box">
     <div class="stage" id="stage">
@@ -114,7 +114,7 @@ body.hide-trans .story-trans { display: none; }
           <button class="ctrl-btn" id="speed-btn" title="Tốc độ">1×</button>
           <button class="ctrl-btn" id="font-minus" title="Chữ nhỏ hơn">A−</button>
           <button class="ctrl-btn" id="font-plus" title="Chữ to hơn">A+</button>
-          <button class="ctrl-btn active" id="pinyin-btn" title="Pinyin"><span class="lbl">Pinyin</span></button>
+          <button class="ctrl-btn" id="pinyin-btn" title="Pinyin"><span class="lbl">Pinyin</span></button>
           <button class="ctrl-btn" id="trans-btn" title="Dịch nghĩa"><span class="lbl">Dịch</span></button>
           <button class="ctrl-btn active" id="sub-btn" title="Phụ đề">CC</button>
           <button class="ctrl-btn" id="fs-btn" title="Toàn màn hình"><span class="icon">⛶</span></button>
@@ -232,6 +232,7 @@ var fontIdx = 2;
 try {
   var saved = parseInt(localStorage.getItem('hsk-sub-size'), 10);
   if (FONT_SIZES.indexOf(saved) >= 0) fontIdx = FONT_SIZES.indexOf(saved);
+  else if (window.innerWidth <= 640) fontIdx = 0; /* mặc định điện thoại: 26px */
 } catch (e) {}
 function applyFontSize() {
   document.documentElement.style.setProperty('--sub-size', FONT_SIZES[fontIdx] + 'px');
