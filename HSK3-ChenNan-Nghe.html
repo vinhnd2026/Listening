@@ -108,13 +108,21 @@ body.hide-trans .story-trans { display: none; }
   <div class="player paused" id="player-box">
 <div class="scene-bg" id="scene-bg">
   <div class="scene on" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene1.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene9.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene2.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene10.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene5.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene11.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene6.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene12.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene7.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene13.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene3.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene14.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene4.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene15.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene8.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene16.jpg')"></div>
 </div>
     <div class="stage" id="stage">
       <div class="subtitle-overlay" id="subtitle">
@@ -364,7 +372,7 @@ var subSlotEl = document.getElementById('sub-slot');
 var subBarEl = document.getElementById('subtitle');
 if (subSlotEl && subBarEl && subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
 
-var SCENE_TIMES = [0.0, 25.24, 84.93, 134.62, 160.69, 184.47, 261.19, 293.59];
+var SCENE_TIMES = [0.0, 12.62, 25.24, 55.09, 84.93, 109.78, 134.62, 147.66, 160.69, 172.58, 184.47, 222.83, 261.19, 277.39, 293.59, 327.24];
 var sceneEls = document.querySelectorAll('#scene-bg .scene');
 var activeSceneBg = 0;
 function updateSceneBg(t) {
