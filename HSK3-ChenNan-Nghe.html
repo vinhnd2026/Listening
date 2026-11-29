@@ -27,8 +27,8 @@ button { font-family: inherit; }
 .scene-bg .scene.on { opacity: 1; }
 
 /* Phụ đề phủ trên khung phát, kiểu caption YouTube */
-.subtitle-overlay { position: absolute; left: 50%; top: auto; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; padding: 14px 22px; text-align: center; }
-@media (max-width: 640px) { .subtitle-overlay { position: static; transform: none; left: auto; top: auto; bottom: auto; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; } }
+.subtitle-overlay { position: static; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; text-align: center; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 180px; }
+@media (max-width: 640px) { .subtitle-overlay { min-height: 259px; } }
 .subtitle-overlay.off { display: none; }
 .sub-zh { font-size: var(--sub-size); font-weight: 700; line-height: 2.3; color: #fff; font-family: "STKaiti", "KaiTi", "Kaiti SC", "STKaiti SC", "Noto Serif CJK SC", serif; }
 .sub-zh .sub-hint { font-size: 14px; font-weight: 400; color: #e5e5e5; }
@@ -109,8 +109,12 @@ body.hide-trans .story-trans { display: none; }
 <div class="scene-bg" id="scene-bg">
   <div class="scene on" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene1.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene2.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene5.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene6.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene7.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene3.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene4.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('chennan-scene8.jpg')"></div>
 </div>
     <div class="stage" id="stage">
       <div class="subtitle-overlay" id="subtitle">
@@ -149,17 +153,13 @@ body.hide-trans .story-trans { display: none; }
   </div>
 
   <div class="action-row">
-    <div class="pill-group">
-      <button id="like-btn">👍 <span id="like-count">0</span></button>
-      <button id="dislike-btn">👎</button>
-    </div>
     <button class="pill" id="share-btn">↗ Chia sẻ</button>
     <a class="pill" href="HSK3-ChenNan-Story__Yu.mp3" download>⬇ Tải xuống</a>
     <button class="pill" id="restart-btn">↺ Nghe lại từ đầu</button>
   </div>
 
   <div class="desc-box" id="desc-box">
-    <div class="desc-meta">Trần Nam từ nông thôn miền Nam lên thành phố miền Bắc học đại học: bạn cùng phòng Vương Cường, đi xe buýt, làm gia sư, mùa đông tuyết rơi, bị cảm đi khám, xem bóng đá — và cuộc sống ngày càng tốt hơn.</div>
+    <div class="desc-meta">Trần Nam lớn lên ở một làng quê miền Nam yên tĩnh, nơi sau nhà là cánh đồng rộng. Rời quê lên thành phố miền Bắc học đại học, cậu bước vào một thế giới hoàn toàn khác: náo nhiệt, đông đúc và đầy những điều mới lạ. Ở đó cậu gặp Vương Cường, người bạn cùng phòng cao lớn, cùng nhau luyện tiếng phổ thông, đi xe buýt, đi mua sắm, mở tiệc với cả lớp và đi làm gia sư. Mùa đông đầu tiên, cậu run rẩy trong tuyết rơi rồi bị cảm phải vào bệnh viện, nhưng những ngày ấy dạy cậu cách tự chăm sóc mình; đến cuối câu chuyện, cậu đã quen với thành phố mới và cuộc sống ngày càng tốt hơn.</div>
   </div>
 
   <div class="chapters">
@@ -358,22 +358,12 @@ function updateChapter(t) {
 }
 
 
-/* Phụ đề trên điện thoại: đưa xuống dưới khung phát để cả câu luôn hiển thị */
+/* Phụ đề luôn nằm dưới khung phát (tách khỏi hình minh hoạ) trên mọi màn hình */
 var subSlotEl = document.getElementById('sub-slot');
-var stageEl = document.getElementById('stage');
 var subBarEl = document.getElementById('subtitle');
-function placeSubtitle() {
-  if (!subSlotEl || !subBarEl) return;
-  if (window.innerWidth <= 640) {
-    if (subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
-  } else {
-    if (subBarEl.parentNode !== stageEl) stageEl.insertBefore(subBarEl, stageEl.firstChild);
-  }
-}
-placeSubtitle();
-window.addEventListener('resize', placeSubtitle);
+if (subSlotEl && subBarEl && subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
 
-var SCENE_TIMES = [0.0, 25.24, 184.47, 261.19];
+var SCENE_TIMES = [0.0, 25.24, 84.93, 134.62, 160.69, 184.47, 261.19, 293.59];
 var sceneEls = document.querySelectorAll('#scene-bg .scene');
 var activeSceneBg = 0;
 function updateSceneBg(t) {
@@ -384,19 +374,6 @@ function updateSceneBg(t) {
   sceneEls.forEach(function(el, i) { el.classList.toggle('on', i === cur); });
 }
 /* Nút tương tác kiểu YouTube (chỉ lưu trong trang) */
-var liked = false, disliked = false;
-document.getElementById('like-btn').addEventListener('click', function() {
-  liked = !liked; if (liked) disliked = false;
-  document.getElementById('like-count').textContent = liked ? 1 : 0;
-  this.classList.toggle('active', liked);
-  document.getElementById('dislike-btn').classList.toggle('active', disliked);
-});
-document.getElementById('dislike-btn').addEventListener('click', function() {
-  disliked = !disliked; if (disliked) liked = false;
-  document.getElementById('like-count').textContent = liked ? 1 : 0;
-  this.classList.toggle('active', disliked);
-  document.getElementById('like-btn').classList.toggle('active', liked);
-});
 document.getElementById('share-btn').addEventListener('click', function() {
   var btn = this;
   function done() { btn.textContent = '✓ Đã sao chép'; setTimeout(function() { btn.textContent = '↗ Chia sẻ'; }, 2000); }
