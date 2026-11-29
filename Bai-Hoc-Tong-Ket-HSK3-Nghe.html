@@ -221,6 +221,29 @@ stage.addEventListener('dblclick', function(e) {
   if (document.fullscreenElement) { document.exitFullscreen(); }
   else { enterFullscreen(); }
 });
+/* Chạm vào phụ đề cũng pause/play như chạm vào ảnh (kèm ripple tại điểm chạm) */
+var subBar = document.getElementById('subtitle');
+function spawnRippleIn(el, e) {
+  var r = el.getBoundingClientRect();
+  var ring = document.createElement('span');
+  ring.className = 'ripple-ring';
+  ring.style.left = (e.clientX - r.left) + 'px';
+  ring.style.top = (e.clientY - r.top) + 'px';
+  el.appendChild(ring);
+  setTimeout(function() { ring.remove(); }, 850);
+}
+subBar.addEventListener('click', function(e) {
+  e.stopPropagation();
+  spawnRippleIn(subBar, e);
+  if (tapTimer) return; /* second tap of a double-tap: wait for dblclick */
+  tapTimer = setTimeout(function() { tapTimer = null; togglePlay(); }, 250);
+});
+subBar.addEventListener('dblclick', function(e) {
+  e.stopPropagation();
+  if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+  if (document.fullscreenElement) { document.exitFullscreen(); }
+  else { enterFullscreen(); }
+});
 player.addEventListener('play', function() { setPlayingUI(true); });
 player.addEventListener('pause', function() { setPlayingUI(false); });
 player.addEventListener('loadedmetadata', function() { durTimeEl.textContent = fmt(player.duration); });
