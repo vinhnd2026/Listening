@@ -2,6 +2,7 @@ __pycache__/
 build.py
 build_dialogues.py
 build_sample01.py
+build_chennan.py
 dialogue-01-images/
 dialogues/
 dialogues-elevenlabs/
@@ -9,5 +10,15 @@ run_sample01_xiaoxi.py
 run_story_yu.py
 run_story_yu2.py
 run_story_yu3.py
+run_chennan_music2.py
 story-yu/
 story-yu-subs.json
+story-hsk123/
+story-hsk123-subs.json
+story-beifang/
+mix_chennan_music_free.py
+mix_chennan_music2.py
+patch_sub_height.py
+patch_subtitle_tap.py
+media-generation-*.json
+*.zip
