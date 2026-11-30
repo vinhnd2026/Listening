@@ -26,13 +26,10 @@ VibeVoice (Xinran / Anchen).
 | Thư mục | Bài | Câu / chương | Thời lượng |
 |---|---|---|---|
 | `beifang/` | Bắc phương tứ quý — Bốn mùa phương Bắc và tiếng đàn nhị của thầy Lâm | 120 câu / 5 chương | 12:00 |
-| `hsk123/` | HSK 1-2-3 — Truyện Lâm Tiểu Mai (giọng Evan Zhao) | 178 câu / 17 chương | 11:55 |
 | `chen-nan/` | HSK 3 — Truyện Trần Nam (giọng Yu) | 73 câu / 13 chương | 6:13 |
-| `tong-ket-hsk3/` | HSK 3 — Bài Tổng Kết · Nghe truyện | 80 câu / 16 cảnh | 10:12 |
 
 ## Dùng chung
 
-- `player-bg.jpg` — ảnh nền khung phát, dùng chung cho mọi trang
   (các trang trong thư mục con dẫn tới bằng `../player-bg.jpg`).
 - Mỗi trang nghe: phụ đề chữ Hán + pinyin + dịch tiếng Việt, phụ đề nằm
   dưới khung phát, khung cao cố định theo câu dài nhất; chạm vào ảnh hoặc
