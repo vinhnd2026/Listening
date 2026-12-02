@@ -270,10 +270,11 @@ player.addEventListener('play', function() { setPlayingUI(true); });
 player.addEventListener('pause', function() { setPlayingUI(false); });
 player.addEventListener('loadedmetadata', function() { durTimeEl.textContent = fmt(player.duration); });
 
-/* Loading: hiện % audio đã tải, đủ 100% thì ẩn lớp phủ */
+/* Loading: hiện % đã tải (audio + ảnh minh hoạ), đủ 100% thì ẩn lớp phủ */
 var loadingOverlay = document.getElementById('loading-overlay');
 var loadingPct = document.getElementById('loading-pct');
 var loadingDone = false;
+var audioPct = 0, imgPct = 0, imgTotal = 0, imgLoaded = 0;
 function hideLoading() {
   if (loadingDone) return;
   loadingDone = true;
@@ -282,20 +283,49 @@ function hideLoading() {
 }
 function updateLoading() {
   if (loadingDone) return;
-  var pct = 0;
-  if (player.duration && isFinite(player.duration) && player.buffered && player.buffered.length) {
-    var end = player.buffered.end(player.buffered.length - 1);
-    pct = Math.min(100, Math.round(end / player.duration * 100));
-  }
+  var total = 1 + imgTotal; /* 1 audio + N ảnh, mỗi tài nguyên một phần bằng nhau */
+  var pct = Math.min(100, Math.round((audioPct + imgPct * imgTotal) / total));
   loadingPct.textContent = pct + '%';
   if (pct >= 100) hideLoading();
 }
-player.addEventListener('progress', updateLoading);
-player.addEventListener('loadedmetadata', updateLoading);
-player.addEventListener('canplaythrough', function() { hideLoading(); });
+function updateAudioPct() {
+  if (player.duration && isFinite(player.duration) && player.buffered && player.buffered.length) {
+    var end = player.buffered.end(player.buffered.length - 1);
+    audioPct = Math.min(100, Math.round(end / player.duration * 100));
+  }
+  updateLoading();
+}
+/* Tải trước các ảnh minh hoạ trong .scene và đếm số ảnh đã xong (kể cả ảnh lỗi để không kẹt) */
+(function preloadScenes() {
+  var urls = [];
+  document.querySelectorAll('#scene-bg .scene').forEach(function(el) {
+    var bg = el.style.backgroundImage || '';
+    var m = bg.match(/url\(['"]?([^'")]+)['"]?\)/);
+    if (m && m[1] && urls.indexOf(m[1]) < 0) urls.push(m[1]);
+  });
+  imgTotal = urls.length;
+  if (!imgTotal) { imgPct = 100; updateLoading(); return; }
+  urls.forEach(function(u) {
+    var im = new Image();
+    var done = function() {
+      if (im._counted) return;
+      im._counted = true;
+      imgLoaded++;
+      imgPct = Math.min(100, Math.round(imgLoaded / imgTotal * 100));
+      updateLoading();
+    };
+    im.onload = done;
+    im.onerror = done; /* ảnh lỗi vẫn tính là xong để loading không kẹt ở <100% */
+    im.src = u;
+    if (im.complete) done(); /* ảnh đã có trong cache */
+  });
+})();
+player.addEventListener('progress', updateAudioPct);
+player.addEventListener('loadedmetadata', updateAudioPct);
+player.addEventListener('canplaythrough', function() { if (imgPct >= 100) hideLoading(); });
 player.addEventListener('play', function() { hideLoading(); });
 player.addEventListener('error', function() { hideLoading(); });
-if (player.readyState >= 3) updateLoading();
+if (player.readyState >= 3) updateAudioPct();
 
 document.getElementById('vol').addEventListener('input', function(e) { player.volume = parseFloat(e.target.value); });
 
