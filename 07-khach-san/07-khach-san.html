@@ -15,14 +15,31 @@ button { font-family: inherit; }
 /* --- Khung phát, kiểu trình phát video --- */
 .player { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; }
 .stage { position: absolute; inset: 0; }
+
 /* Hiệu ứng gợn sóng khi chạm vào màn hình để tạm dừng / tiếp tục */
 .ripple-ring { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 0 14px rgba(255,255,255,.35), inset 0 0 14px rgba(255,255,255,.25); pointer-events: none; animation: ripple-ring .65s ease-out forwards; z-index: 5; }
 .ripple-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); animation: ripple-ring .65s ease-out .12s forwards; }
 @keyframes ripple-ring { from { transform: scale(.15); opacity: .95; } to { transform: scale(1); opacity: 0; } }
 
-/* Phụ đề phủ trên khung phát, kiểu caption YouTube */
-.subtitle-overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 88%; width: max-content; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; padding: 14px 22px; text-align: center; }
+/* Lớp phủ loading: hiện % tải audio, đủ 100% thì ẩn */
+.loading-overlay { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; pointer-events: none; transition: opacity .35s; }
+.loading-overlay.done { opacity: 0; visibility: hidden; }
+.loading-box { text-align: center; }
+.loading-spinner { width: 36px; height: 36px; margin: 0 auto 10px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 18px; font-weight: 600; }
+
+/* Nền đổi theo cảnh (chỉ trang mẫu dùng, các trang khác chỉ có 1 lớp nền) */
+.scene-bg, .scene-bg .scene { position: absolute; inset: 0; }
+.scene-bg .scene { background-position: center; background-size: cover; opacity: 0; transition: opacity .8s ease; }
+.scene-bg .scene.on { opacity: 1; }
+
+/* Phụ đề tách khỏi hình minh hoạ, nằm dưới khung phát trên mọi màn hình */
+.subtitle-overlay { position: relative; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; text-align: center; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 180px; }
+@media (max-width: 640px) { .subtitle-overlay { min-height: 259px; } }
 .subtitle-overlay.off { display: none; }
+/* Toàn màn hình: phụ đề đè lên hình minh hoạ ở dưới khung phát */
+.subtitle-overlay.fs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; margin-top: 0; min-height: 0; transition: bottom .3s; }
 .sub-zh { font-size: var(--sub-size); font-weight: 700; line-height: 2.3; color: #fff; font-family: "STKaiti", "KaiTi", "Kaiti SC", "STKaiti SC", "Noto Serif CJK SC", serif; }
 .sub-zh .sub-hint { font-size: 14px; font-weight: 400; color: #e5e5e5; }
 ruby { line-height: 2.3; }
@@ -33,8 +50,12 @@ body.hide-trans .story-trans { display: none; }
 #sub-vi { margin-bottom: 0; }
 
 /* Thanh điều khiển dưới khung phát */
-.controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); opacity: 0; transition: opacity .2s; }
+.controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); opacity: 0; transition: opacity .3s; }
 .player:hover .controls, .player.paused .controls { opacity: 1; }
+/* Toàn màn hình: tự động ẩn thanh điều khiển sau 3s không tương tác (như YouTube) */
+.player:fullscreen.controls-hidden { cursor: none; }
+.player:fullscreen.controls-hidden .controls { opacity: 0; pointer-events: none; }
+.player:fullscreen.controls-hidden .subtitle-overlay.fs { bottom: 16px; }
 .progress { height: 5px; background: rgba(255, 255, 255, .35); border-radius: 5px; cursor: pointer; margin-bottom: 8px; }
 .progress-fill { height: 100%; width: 0; background: #ff0000; border-radius: 5px; position: relative; }
 .progress-fill::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: #ff0000; }
@@ -59,11 +80,6 @@ body.hide-trans .story-trans { display: none; }
 .channel-row .spacer { flex: 1; }
 
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.pill-group { display: flex; background: #f2f2f2; border-radius: 999px; overflow: hidden; }
-.pill-group button { background: none; border: none; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-.pill-group button:hover { background: #e5e5e5; }
-.pill-group button + button { border-left: 1px solid #d9d9d9; }
-.pill-group button.active { color: #0f766e; }
 .pill { background: #f2f2f2; border: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #0f0f0f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .pill:hover { background: #e5e5e5; }
 
@@ -99,7 +115,23 @@ body.hide-trans .story-trans { display: none; }
 <body class="hide-trans hide-pinyin">
 <div class="wrap">
   <div class="player paused" id="player-box">
+<div class="scene-bg" id="scene-bg">
+  <div class="scene on" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene1.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene2.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene3.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene4.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene5.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene6.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene7.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('07-scene8.jpg')"></div>
+</div>
     <div class="stage" id="stage">
+      <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-box">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Đang tải… <span id="loading-pct">0%</span></div>
+        </div>
+      </div>
       <div class="subtitle-overlay" id="subtitle">
         <div class="sub-zh" id="sub-zh"><span class="sub-hint">▶ Bấm phát để nghe — phụ đề sẽ chạy theo tiếng đọc.</span></div>
         <div class="story-trans" id="sub-vi"></div>
@@ -109,7 +141,7 @@ body.hide-trans .story-trans { display: none; }
         <div class="ctrl-row">
           <button class="ctrl-btn" id="play-btn" aria-label="Phát / tạm dừng"><span class="icon">▶</span></button>
           <input class="vol" id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng">
-          <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">1:47</span></span></span>
+          <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">1:19</span></span></span>
           <span class="spacer"></span>
           <button class="ctrl-btn" id="speed-btn" title="Tốc độ">1×</button>
           <button class="ctrl-btn" id="font-minus" title="Chữ nhỏ hơn">A−</button>
@@ -122,9 +154,10 @@ body.hide-trans .story-trans { display: none; }
       </div>
     </div>
   </div>
+  <div id="sub-slot"></div>
 
   <h1 class="video-title">HSK 3 — Hội thoại 7 · Ở khách sạn</h1>
-  <p class="meta-line">19 lượt thoại · 1:47 · WAV · 4,9 MB · Tiểu Hồng &amp; Tiểu Minh</p>
+  <p class="meta-line">19 lượt thoại · 1:19 · MP3 · 1,2 MB · Tiểu Hồng &amp; Tiểu Minh</p>
 
   <div class="channel-row">
     <div class="avatar">V</div>
@@ -135,22 +168,13 @@ body.hide-trans .story-trans { display: none; }
   </div>
 
   <div class="action-row">
-    <div class="pill-group">
-      <button id="like-btn">👍 <span id="like-count">0</span></button>
-      <button id="dislike-btn">👎</button>
-    </div>
     <button class="pill" id="share-btn">↗ Chia sẻ</button>
-    <a class="pill" href="07-khach-san.wav" download>⬇ Tải xuống</a>
+    <a class="pill" href="07-khach-san.mp3" download>⬇ Tải xuống</a>
     <button class="pill" id="restart-btn">↺ Nghe lại từ đầu</button>
   </div>
 
   <div class="desc-box" id="desc-box">
-    <div class="desc-meta">Hội thoại 7: Ở khách sạn · 在宾馆 · Tiểu Hồng (nữ) và Tiểu Minh (nam) · giọng VibeVoice-1.5B.</div>
-    <p>Cách dùng: nghe và đọc theo phụ đề chạy theo tiếng đọc. Bấm CC để bật/tắt phụ đề, Pinyin để ẩn/hiện pinyin, Dịch để hiện dịch nghĩa. Phụ lục bên dưới liệt kê các lượt thoại, bấm vào một lượt để nhảy tới đúng giờ đó.</p>
-    <div class="desc-more">
-      <p>Nhấn vào thanh tiến trình để nhảy tới đoạn muốn nghe. Nút 1× đổi tốc độ 0,75× – 1× – 1,25× – 1,5×. Nút A− / A+ chỉnh cỡ chữ phụ đề, máy sẽ nhớ lựa chọn của bạn. Bấm ⛶ để xem toàn màn hình.</p>
-    </div>
-    <button class="desc-toggle" id="desc-toggle">…thêm</button>
+    <div class="desc-meta">Tiểu Hồng và Tiểu Minh đến khách sạn gần ga tàu, phòng ở tầng năm giá hai trăm một đêm: hai bạn cất hành lý, mua nước, xem ti vi rồi đi ngủ sớm để sáng mai đi chơi.</div>
   </div>
 
   <div class="chapters">
@@ -159,12 +183,12 @@ body.hide-trans .story-trans { display: none; }
   </div>
 </div>
 
-<audio id="player" preload="metadata" src="07-khach-san.wav"></audio>
+<audio id="player" preload="auto" src="07-khach-san.mp3"></audio>
 
 <script>
 var player = document.getElementById('player');
-var SUBS = [[0.0, 5.83], [5.83, 10.77], [10.77, 18.59], [19.01, 26.51], [26.95, 31.29], [31.69, 37.91], [39.25, 42.35], [43.09, 46.19], [47.23, 51.29], [52.55, 58.39], [59.09, 64.61], [65.57, 70.63], [71.25, 75.01], [75.73, 80.87], [81.59, 85.61], [87.25, 93.47], [94.79, 98.67], [100.81, 103.79], [104.61, 106.47]];
-var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>这<rt>zhè</rt></ruby><ruby>家<rt>jiā</rt></ruby><ruby>宾<rt>bīn</rt></ruby><ruby>馆<rt>guǎn</rt></ruby><ruby>离<rt>lí</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>近<rt>jìn</rt></ruby>，<ruby>交<rt>jiāo</rt></ruby><ruby>通<rt>tōng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。", "vi": "Tiểu Hồng, chúng ta đến rồi. Khách sạn này cách ga tàu rất gần, giao thông rất tiện."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>宾<rt>bīn</rt></ruby><ruby>馆<rt>guǎn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>层<rt>céng</rt></ruby>？<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>层<rt>céng</rt></ruby>？", "vi": "Được. Khách sạn có mấy tầng? Phòng của chúng ta ở tầng mấy?"}, {"zh": "<ruby>宾<rt>bīn</rt></ruby><ruby>馆<rt>guǎn</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>层<rt>céng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>层<rt>céng</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Khách sạn có mười tầng, phòng của chúng ta ở tầng năm. Chúng ta đi thang máy lên nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>？<ruby>入<rt>rù</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>旁<rt>páng</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby>，<ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>扶<rt>fú</rt></ruby><ruby>梯<rt>tī</rt></ruby>。", "vi": "Được. Thang máy ở phía nào? Bên cạnh lối vào có một thang máy, còn có một thang cuốn."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>去<rt>qù</rt></ruby>。<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>少<rt>shǎo</rt></ruby><ruby>钱<rt>qián</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>晚<rt>wǎn</rt></ruby>？<ruby>你<rt>nǐ</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Chúng ta đi thang máy lên. Phòng bao nhiêu tiền một đêm? Cậu hỏi chưa?"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>一<rt>yī</rt></ruby><ruby>晚<rt>wǎn</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>百<rt>bǎi</rt></ruby><ruby>块<rt>kuài</rt></ruby>。<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>大<rt>dà</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>舒<rt>shū</rt></ruby><ruby>服<rt>fú</rt></ruby>，<ruby>环<rt>huán</rt></ruby><ruby>境<rt>jìng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Mình hỏi rồi, một đêm hai trăm đồng. Phòng rất lớn, rất thoải mái, môi trường rất tốt."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>服<rt>fú</rt></ruby><ruby>务<rt>wù</rt></ruby><ruby>员<rt>yuán</rt></ruby>，<ruby>请<rt>qǐng</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>洗<rt>xǐ</rt></ruby><ruby>手<rt>shǒu</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>？", "vi": "Được. Nhân viên ơi, xin hỏi nhà vệ sinh ở phía nào?"}, {"zh": "<ruby>洗<rt>xǐ</rt></ruby><ruby>手<rt>shǒu</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>廊<rt>láng</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>找<rt>zhǎo</rt></ruby>。", "vi": "Nhà vệ sinh ở phía bắc của hành lang, rất dễ tìm."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>先<rt>xiān</rt></ruby><ruby>把<rt>bǎ</rt></ruby><ruby>行<rt>xíng</rt></ruby><ruby>李<rt>lǐ</rt></ruby><ruby>放<rt>fàng</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby>，<ruby>然<rt>rán</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>。", "vi": "Được. Chúng ta để hành lý trong phòng trước, rồi đi cửa hàng mua nước."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>买<rt>mǎi</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>回<rt>huí</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>休<rt>xiū</rt></ruby><ruby>息<rt>xī</rt></ruby>，<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>八<rt>bā</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>床<rt>chuáng</rt></ruby>。", "vi": "Được. Mua nước xong, chúng ta về nghỉ ngơi cho tốt, sáng mai tám giờ dậy."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>方<rt>fāng</rt></ruby>，<ruby>那<rt>nà</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>入<rt>rù</rt></ruby><ruby>口<rt>kǒu</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>漂<rt>piào</rt></ruby><ruby>亮<rt>liàng</rt></ruby>。", "vi": "Được. Ngày mai chúng ta đi xem chỗ mới, ở đó có một lối vào lớn, rất đẹp."}, {"zh": "<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>晚<rt>wǎn</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby>。", "vi": "Trong phòng có ti vi không? Buổi tối mình muốn xem ti vi."}, {"zh": "<ruby>有<rt>yǒu</rt></ruby>，<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby>，<ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby>。", "vi": "Có, trong phòng có ti vi, còn có một cái bàn lớn."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>我<rt>wǒ</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby>。", "vi": "Được. Trên bàn có trái cây không? Mình muốn ăn trái cây."}, {"zh": "<ruby>有<rt>yǒu</rt></ruby>，<ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>鲜<rt>xiān</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby>，<ruby>味<rt>wèi</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Có, trên bàn có trái cây tươi, vị rất ngon."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>八<rt>bā</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>床<rt>chuáng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>饭<rt>fàn</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>饭<rt>fàn</rt></ruby>，<ruby>然<rt>rán</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>方<rt>fāng</rt></ruby>。", "vi": "Được. Sáng mai tám giờ dậy, chúng ta đi nhà hàng ăn cơm trước, rồi đi xem chỗ mới."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>吃<rt>chī</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>饭<rt>fàn</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>公<rt>gōng</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。", "vi": "Được. Ăn cơm xong, chúng ta ngồi xe buýt đi, rất tiện."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby><ruby>啊<rt>a</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>喜<rt>xǐ</rt></ruby><ruby>欢<rt>huān</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby>。<ruby>晚<rt>wǎn</rt></ruby><ruby>安<rt>ān</rt></ruby>！", "vi": "Được. Mình rất thích ở đây. Chúc ngủ ngon!"}, {"zh": "<ruby>晚<rt>wǎn</rt></ruby><ruby>安<rt>ān</rt></ruby>！<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>见<rt>jiàn</rt></ruby>！", "vi": "Chúc ngủ ngon! Ngày mai gặp!"}];
+var SUBS = [[0.0, 4.8], [5.12, 9.18], [9.62, 14.36], [14.74, 16.4], [16.82, 23.96], [24.34, 29.36], [29.36, 32.28], [32.58, 37.1], [37.48, 41.48], [41.88, 46.4], [46.82, 50.82], [51.16, 54.18], [54.6, 57.52], [57.52, 61.2], [61.54, 64.68], [65.12, 70.3], [70.76, 73.96], [74.36, 76.7], [77.02, 78.26]];
+var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>这<rt>zhè</rt></ruby><ruby>家<rt>jiā</rt></ruby><ruby>宾<rt>bīn</rt></ruby><ruby>馆<rt>guǎn</rt></ruby><ruby>离<rt>lí</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>近<rt>jìn</rt></ruby>，<ruby>交<rt>jiāo</rt></ruby><ruby>通<rt>tōng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。", "vi": "Tiểu Hồng, chúng ta đến rồi. Khách sạn này cách ga tàu rất gần, giao thông rất tiện."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>宾<rt>bīn</rt></ruby><ruby>馆<rt>guǎn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>层<rt>céng</rt></ruby>？<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>层<rt>céng</rt></ruby>？", "vi": "Được. Khách sạn có mấy tầng? Phòng của chúng ta ở tầng mấy?"}, {"zh": "<ruby>宾<rt>bīn</rt></ruby><ruby>馆<rt>guǎn</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>层<rt>céng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>层<rt>céng</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Khách sạn có mười tầng, phòng của chúng ta ở tầng năm. Chúng ta đi thang máy lên nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>？", "vi": "Được. Thang máy ở phía nào?"}, {"zh": "<ruby>入<rt>rù</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>旁<rt>páng</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby>，<ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>扶<rt>fú</rt></ruby><ruby>梯<rt>tī</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>梯<rt>tī</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>去<rt>qù</rt></ruby>。<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>少<rt>shǎo</rt></ruby><ruby>钱<rt>qián</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>晚<rt>wǎn</rt></ruby>？<ruby>你<rt>nǐ</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Bên cạnh lối vào có một thang máy, còn có một thang cuốn, chúng ta đi thang máy lên. Phòng bao nhiêu tiền một đêm? Cậu hỏi chưa?"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>一<rt>yī</rt></ruby><ruby>晚<rt>wǎn</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>百<rt>bǎi</rt></ruby><ruby>块<rt>kuài</rt></ruby>。<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>大<rt>dà</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>舒<rt>shū</rt></ruby><ruby>服<rt>fú</rt></ruby>，<ruby>环<rt>huán</rt></ruby><ruby>境<rt>jìng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Mình hỏi rồi, một đêm hai trăm đồng. Phòng rất lớn, rất thoải mái, môi trường rất tốt."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>知<rt>zhī</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>洗<rt>xǐ</rt></ruby><ruby>手<rt>shǒu</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Được. Cậu biết nhà vệ sinh ở phía nào không?"}, {"zh": "<ruby>知<rt>zhī</rt></ruby><ruby>道<rt>dào</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>刚<rt>gāng</rt></ruby><ruby>才<rt>cái</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>见<rt>jiàn</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>洗<rt>xǐ</rt></ruby><ruby>手<rt>shǒu</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>廊<rt>láng</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>找<rt>zhǎo</rt></ruby>。", "vi": "Biết, mình vừa nhìn thấy rồi, nhà vệ sinh ở phía bắc của hành lang, rất dễ tìm."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>先<rt>xiān</rt></ruby><ruby>把<rt>bǎ</rt></ruby><ruby>行<rt>xíng</rt></ruby><ruby>李<rt>lǐ</rt></ruby><ruby>放<rt>fàng</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby>，<ruby>然<rt>rán</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>。", "vi": "Được. Chúng ta để hành lý trong phòng trước, rồi đi cửa hàng mua nước."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>买<rt>mǎi</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>回<rt>huí</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>休<rt>xiū</rt></ruby><ruby>息<rt>xī</rt></ruby>，<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>八<rt>bā</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>床<rt>chuáng</rt></ruby>。", "vi": "Được. Mua nước xong, chúng ta về nghỉ ngơi cho tốt, sáng mai tám giờ dậy."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>方<rt>fāng</rt></ruby>，<ruby>听<rt>tīng</rt></ruby><ruby>说<rt>shuō</rt></ruby><ruby>那<rt>nà</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>非<rt>fēi</rt></ruby><ruby>常<rt>cháng</rt></ruby><ruby>漂<rt>piào</rt></ruby><ruby>亮<rt>liàng</rt></ruby>。", "vi": "Được. Ngày mai chúng ta đi xem chỗ mới, nghe nói ở đó rất đẹp."}, {"zh": "<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>晚<rt>wǎn</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby>。", "vi": "Trong phòng có ti vi không? Buổi tối mình muốn xem ti vi."}, {"zh": "<ruby>有<rt>yǒu</rt></ruby>，<ruby>房<rt>fáng</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby>，<ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby>。", "vi": "Có, trong phòng có ti vi, còn có một cái bàn lớn."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>我<rt>wǒ</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby>。", "vi": "Được. Trên bàn có trái cây không? Mình muốn ăn trái cây."}, {"zh": "<ruby>有<rt>yǒu</rt></ruby>，<ruby>桌<rt>zhuō</rt></ruby><ruby>子<rt>zi</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>鲜<rt>xiān</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby>，<ruby>味<rt>wèi</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Có, trên bàn có trái cây tươi, vị rất ngon."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>八<rt>bā</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>床<rt>chuáng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>饭<rt>fàn</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>饭<rt>fàn</rt></ruby>，<ruby>然<rt>rán</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>方<rt>fāng</rt></ruby>。", "vi": "Được. Sáng mai tám giờ dậy, chúng ta đi nhà hàng ăn cơm trước, rồi đi xem chỗ mới."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>吃<rt>chī</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>饭<rt>fàn</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>公<rt>gōng</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。", "vi": "Được. Ăn cơm xong, chúng ta ngồi xe buýt đi, rất tiện."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby><ruby>啊<rt>a</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>喜<rt>xǐ</rt></ruby><ruby>欢<rt>huān</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby>。<ruby>晚<rt>wǎn</rt></ruby><ruby>安<rt>ān</rt></ruby>！", "vi": "Được. Mình rất thích ở đây. Chúc ngủ ngon!"}, {"zh": "<ruby>晚<rt>wǎn</rt></ruby><ruby>安<rt>ān</rt></ruby>！<ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>见<rt>jiàn</rt></ruby>！", "vi": "Chúc ngủ ngon! Ngày mai gặp!"}];
 var playerBox = document.getElementById('player-box');
 var subBar = document.getElementById('subtitle');
 var subZh = document.getElementById('sub-zh');
@@ -241,6 +265,63 @@ player.addEventListener('play', function() { setPlayingUI(true); });
 player.addEventListener('pause', function() { setPlayingUI(false); });
 player.addEventListener('loadedmetadata', function() { durTimeEl.textContent = fmt(player.duration); });
 
+/* Loading: hiện % đã tải (audio + ảnh minh hoạ), đủ 100% thì ẩn lớp phủ */
+var loadingOverlay = document.getElementById('loading-overlay');
+var loadingPct = document.getElementById('loading-pct');
+var loadingDone = false;
+var audioPct = 0, imgPct = 0, imgTotal = 0, imgLoaded = 0;
+function hideLoading() {
+  if (loadingDone) return;
+  loadingDone = true;
+  loadingPct.textContent = '100%';
+  loadingOverlay.classList.add('done');
+}
+function updateLoading() {
+  if (loadingDone) return;
+  var total = 1 + imgTotal; /* 1 audio + N ảnh, mỗi tài nguyên một phần bằng nhau */
+  var pct = Math.min(100, Math.round((audioPct + imgPct * imgTotal) / total));
+  loadingPct.textContent = pct + '%';
+  if (pct >= 100) hideLoading();
+}
+function updateAudioPct() {
+  if (player.duration && isFinite(player.duration) && player.buffered && player.buffered.length) {
+    var end = player.buffered.end(player.buffered.length - 1);
+    audioPct = Math.min(100, Math.round(end / player.duration * 100));
+  }
+  updateLoading();
+}
+/* Tải trước các ảnh minh hoạ trong .scene và đếm số ảnh đã xong (kể cả ảnh lỗi để không kẹt) */
+(function preloadScenes() {
+  var urls = [];
+  document.querySelectorAll('#scene-bg .scene').forEach(function(el) {
+    var bg = el.style.backgroundImage || '';
+    var m = bg.match(/url\(['"]?([^'")]+)['"]?\)/);
+    if (m && m[1] && urls.indexOf(m[1]) < 0) urls.push(m[1]);
+  });
+  imgTotal = urls.length;
+  if (!imgTotal) { imgPct = 100; updateLoading(); return; }
+  urls.forEach(function(u) {
+    var im = new Image();
+    var done = function() {
+      if (im._counted) return;
+      im._counted = true;
+      imgLoaded++;
+      imgPct = Math.min(100, Math.round(imgLoaded / imgTotal * 100));
+      updateLoading();
+    };
+    im.onload = done;
+    im.onerror = done; /* ảnh lỗi vẫn tính là xong để loading không kẹt ở <100% */
+    im.src = u;
+    if (im.complete) done(); /* ảnh đã có trong cache */
+  });
+})();
+player.addEventListener('progress', updateAudioPct);
+player.addEventListener('loadedmetadata', updateAudioPct);
+player.addEventListener('canplaythrough', function() { if (imgPct >= 100) hideLoading(); });
+player.addEventListener('play', function() { hideLoading(); });
+player.addEventListener('error', function() { hideLoading(); });
+if (player.readyState >= 3) updateAudioPct();
+
 document.getElementById('vol').addEventListener('input', function(e) { player.volume = parseFloat(e.target.value); });
 
 document.getElementById('progress').addEventListener('click', function(e) {
@@ -289,10 +370,36 @@ function enterFullscreen() {
   if (pr && pr.catch) pr.catch(function() {});
   tryLockLandscape();
 }
+/* Toàn màn hình: tự động ẩn thanh điều khiển sau 3s không tương tác (như YouTube) */
+var hideControlsTimer = null;
+function showControls() { playerBox.classList.remove('controls-hidden'); }
+function scheduleHideControls() {
+  clearTimeout(hideControlsTimer);
+  if (!document.fullscreenElement) return;
+  hideControlsTimer = setTimeout(function() { playerBox.classList.add('controls-hidden'); }, 3000);
+}
+function pokeControls() {
+  if (!document.fullscreenElement) return;
+  showControls();
+  scheduleHideControls();
+}
+playerBox.addEventListener('mousemove', pokeControls);
+playerBox.addEventListener('touchstart', pokeControls, { passive: true });
+playerBox.addEventListener('click', pokeControls);
 document.addEventListener('fullscreenchange', function() {
-  if (document.fullscreenElement) { tryLockLandscape(); }
-  else {
+  var fsSub = document.getElementById('subtitle');
+  var fsSlot = document.getElementById('sub-slot');
+  var fsStage = document.getElementById('stage');
+  if (document.fullscreenElement) {
+    tryLockLandscape();
+    if (fsSub && fsStage && fsSub.parentNode !== fsStage) fsStage.appendChild(fsSub);
+    if (fsSub) fsSub.classList.add('fs');
+    scheduleHideControls();
+  } else {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    if (fsSub && fsSlot && fsSub.parentNode !== fsSlot) fsSlot.appendChild(fsSub);
+    if (fsSub) fsSub.classList.remove('fs');
+    clearTimeout(hideControlsTimer); playerBox.classList.remove('controls-hidden');
   }
 });
 document.getElementById('fs-btn').addEventListener('click', function() {
@@ -335,12 +442,14 @@ function currentSentence(t) {
 player.addEventListener('timeupdate', function() {
   showSub(currentSentence(player.currentTime));
   updateChapter(player.currentTime);
+  updateSceneBg(player.currentTime);
   if (player.duration) progressFill.style.width = (player.currentTime / player.duration * 100) + '%';
   curTimeEl.textContent = fmt(player.currentTime);
 });
 player.addEventListener('seeked', function() {
   showSub(currentSentence(player.currentTime));
   updateChapter(player.currentTime);
+  updateSceneBg(player.currentTime);
 });
 document.addEventListener('keydown', function(e) {
   if (e.code === 'Space' && !/INPUT|BUTTON|A/.test(document.activeElement.tagName)) {
@@ -349,7 +458,7 @@ document.addEventListener('keydown', function(e) {
 });
 
 /* Phụ lục 16 cảnh kiểu chapters: bấm để nhảy tới, cảnh đang nghe được tô sáng */
-var SCENES = [{"t": 0.0, "title": "Tiểu Minh: 小红我们到了这家宾馆离火车站很近"}, {"t": 5.83, "title": "Tiểu Hồng: 好宾馆里有几层我们的房间在几层"}, {"t": 10.77, "title": "Tiểu Minh: 宾馆有十层我们的房间在五层我们坐"}, {"t": 19.01, "title": "Tiểu Hồng: 好电梯在哪边入口旁边有一部电梯还"}, {"t": 26.95, "title": "Tiểu Minh: 我们坐电梯上去房间多少钱一晚你问"}, {"t": 31.69, "title": "Tiểu Hồng: 我问了一晚两百块房间很大很舒服环"}, {"t": 39.25, "title": "Tiểu Minh: 好服务员请问洗手间在哪边"}, {"t": 43.09, "title": "Tiểu Hồng: 洗手间在走廊的北边很好找"}, {"t": 47.23, "title": "Tiểu Minh: 好我们先把行李放在房间里然后去商"}, {"t": 52.55, "title": "Tiểu Hồng: 好买完水我们回来好好休息明天早上"}, {"t": 59.09, "title": "Tiểu Minh: 好明天我们去看新地方那里有一个大"}, {"t": 65.57, "title": "Tiểu Hồng: 房间里有电视吗晚上我想看电视"}, {"t": 71.25, "title": "Tiểu Minh: 有房间里有电视还有一个大桌子"}, {"t": 75.73, "title": "Tiểu Hồng: 好桌子上有水果吗我想吃水果"}, {"t": 81.59, "title": "Tiểu Minh: 有桌子上有新鲜的水果味道很好"}, {"t": 87.25, "title": "Tiểu Hồng: 好明天早上八点起床我们先去饭店吃"}, {"t": 94.79, "title": "Tiểu Minh: 好吃完饭我们坐公交车去很方便"}, {"t": 100.81, "title": "Tiểu Hồng: 好啊我很喜欢这里晚安"}, {"t": 104.61, "title": "Tiểu Minh: 晚安明天见"}];
+var SCENES = [{"t": 0.0, "title": "小明: 小红，我们到了。这家宾馆离火车站很近，交通很方便。"}, {"t": 5.12, "title": "小红: 好。宾馆里有几层？我们的房间在几层？"}, {"t": 9.62, "title": "小明: 宾馆有十层，我们的房间在五层。我们坐电梯上去吧。"}, {"t": 14.74, "title": "小红: 好。电梯在哪边？"}, {"t": 16.82, "title": "小明: 入口旁边有一部电梯，还有一部扶梯，我们坐电梯上去。房间多少钱一晚？你问了吗？"}, {"t": 24.34, "title": "小红: 我问了，一晚两百块。房间很大，很舒服，环境很好。"}, {"t": 29.36, "title": "小明: 好。你知道洗手间在哪边吗？"}, {"t": 32.58, "title": "小红: 知道，我刚才看见了，洗手间在走廊的北边，很好找。"}, {"t": 37.48, "title": "小明: 好。我们先把行李放在房间里，然后去商店买水。"}, {"t": 41.88, "title": "小红: 好。买完水，我们回来好好休息，明天早上八点起床。"}, {"t": 46.82, "title": "小明: 好。明天我们去看新地方，听说那里非常漂亮。"}, {"t": 51.16, "title": "小红: 房间里有电视吗？晚上我想看电视。"}, {"t": 54.6, "title": "小明: 有，房间里有电视，还有一个大桌子。"}, {"t": 57.52, "title": "小红: 好。桌子上有水果吗？我想吃水果。"}, {"t": 61.54, "title": "小明: 有，桌子上有新鲜的水果，味道很好。"}, {"t": 65.12, "title": "小红: 好。明天早上八点起床，我们先去饭店吃饭，然后去看新地方。"}, {"t": 70.76, "title": "小明: 好。吃完饭，我们坐公交车去，很方便。"}, {"t": 74.36, "title": "小红: 好啊。我很喜欢这里。晚安！"}, {"t": 77.02, "title": "小明: 晚安！明天见！"}];
 var chapterList = document.getElementById('chapter-list');
 var chapterRows = [];
 SCENES.forEach(function(sc) {
@@ -369,28 +478,27 @@ function updateChapter(t) {
   chapterRows.forEach(function(r, i) { r.classList.toggle('active', i === cur); });
 }
 
-/* Nút tương tác kiểu YouTube (chỉ lưu trong trang) */
-var liked = false, disliked = false;
-document.getElementById('like-btn').addEventListener('click', function() {
-  liked = !liked; if (liked) disliked = false;
-  document.getElementById('like-count').textContent = liked ? 1 : 0;
-  this.classList.toggle('active', liked);
-  document.getElementById('dislike-btn').classList.toggle('active', disliked);
-});
-document.getElementById('dislike-btn').addEventListener('click', function() {
-  disliked = !disliked; if (disliked) liked = false;
-  document.getElementById('like-count').textContent = liked ? 1 : 0;
-  this.classList.toggle('active', disliked);
-  document.getElementById('like-btn').classList.toggle('active', liked);
-});
+
+/* Phụ đề luôn nằm dưới khung phát (tách khỏi hình minh hoạ) trên mọi màn hình */
+var subSlotEl = document.getElementById('sub-slot');
+var stageEl = document.getElementById('stage');
+var subBarEl = document.getElementById('subtitle');
+if (subSlotEl && subBarEl && subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
+
+var SCENE_TIMES = [0.0, 9.62, 14.74, 24.34, 32.58, 41.88, 54.6, 65.12];
+var sceneEls = document.querySelectorAll('#scene-bg .scene');
+var activeSceneBg = 0;
+function updateSceneBg(t) {
+  var cur = 0;
+  for (var k = 0; k < SCENE_TIMES.length; k++) { if (t >= SCENE_TIMES[k]) cur = k; }
+  if (cur === activeSceneBg) return;
+  activeSceneBg = cur;
+  sceneEls.forEach(function(el, i) { el.classList.toggle('on', i === cur); });
+}
 document.getElementById('share-btn').addEventListener('click', function() {
   var btn = this;
   function done() { btn.textContent = '✓ Đã sao chép'; setTimeout(function() { btn.textContent = '↗ Chia sẻ'; }, 2000); }
   if (navigator.clipboard) { navigator.clipboard.writeText(location.href).then(done, done); } else { done(); }
-});
-document.getElementById('desc-toggle').addEventListener('click', function() {
-  var open = document.getElementById('desc-box').classList.toggle('expanded');
-  this.textContent = open ? 'Ẩn bớt' : '…thêm';
 });
 </script>
 </body>
