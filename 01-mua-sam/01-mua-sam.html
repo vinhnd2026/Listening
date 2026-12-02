@@ -21,6 +21,14 @@ button { font-family: inherit; }
 .ripple-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); animation: ripple-ring .65s ease-out .12s forwards; }
 @keyframes ripple-ring { from { transform: scale(.15); opacity: .95; } to { transform: scale(1); opacity: 0; } }
 
+/* Lớp phủ loading: hiện % tải audio, đủ 100% thì ẩn */
+.loading-overlay { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; pointer-events: none; transition: opacity .35s; }
+.loading-overlay.done { opacity: 0; visibility: hidden; }
+.loading-box { text-align: center; }
+.loading-spinner { width: 36px; height: 36px; margin: 0 auto 10px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 18px; font-weight: 600; }
+
 /* Nền đổi theo cảnh (chỉ trang mẫu dùng, các trang khác chỉ có 1 lớp nền) */
 .scene-bg, .scene-bg .scene { position: absolute; inset: 0; }
 .scene-bg .scene { background-position: center; background-size: cover; opacity: 0; transition: opacity .8s ease; }
@@ -117,6 +125,12 @@ body.hide-trans .story-trans { display: none; }
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('01-scene8.jpg')"></div>
 </div>
     <div class="stage" id="stage">
+      <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-box">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Đang tải… <span id="loading-pct">0%</span></div>
+        </div>
+      </div>
       <div class="subtitle-overlay" id="subtitle">
         <div class="sub-zh" id="sub-zh"><span class="sub-hint">▶ Bấm phát để nghe — phụ đề sẽ chạy theo tiếng đọc.</span></div>
         <div class="story-trans" id="sub-vi"></div>
@@ -172,7 +186,7 @@ body.hide-trans .story-trans { display: none; }
   </div>
 </div>
 
-<audio id="player" preload="metadata" src="01-mua-sam.mp3"></audio>
+<audio id="player" preload="auto" src="01-mua-sam.mp3"></audio>
 
 <script>
 var player = document.getElementById('player');
@@ -253,6 +267,33 @@ subBar.addEventListener('dblclick', function(e) {
 player.addEventListener('play', function() { setPlayingUI(true); });
 player.addEventListener('pause', function() { setPlayingUI(false); });
 player.addEventListener('loadedmetadata', function() { durTimeEl.textContent = fmt(player.duration); });
+
+/* Loading: hiện % audio đã tải, đủ 100% thì ẩn lớp phủ */
+var loadingOverlay = document.getElementById('loading-overlay');
+var loadingPct = document.getElementById('loading-pct');
+var loadingDone = false;
+function hideLoading() {
+  if (loadingDone) return;
+  loadingDone = true;
+  loadingPct.textContent = '100%';
+  loadingOverlay.classList.add('done');
+}
+function updateLoading() {
+  if (loadingDone) return;
+  var pct = 0;
+  if (player.duration && isFinite(player.duration) && player.buffered && player.buffered.length) {
+    var end = player.buffered.end(player.buffered.length - 1);
+    pct = Math.min(100, Math.round(end / player.duration * 100));
+  }
+  loadingPct.textContent = pct + '%';
+  if (pct >= 100) hideLoading();
+}
+player.addEventListener('progress', updateLoading);
+player.addEventListener('loadedmetadata', updateLoading);
+player.addEventListener('canplaythrough', function() { hideLoading(); });
+player.addEventListener('play', function() { hideLoading(); });
+player.addEventListener('error', function() { hideLoading(); });
+if (player.readyState >= 3) updateLoading();
 
 document.getElementById('vol').addEventListener('input', function(e) { player.volume = parseFloat(e.target.value); });
 
