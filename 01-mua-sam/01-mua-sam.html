@@ -34,10 +34,12 @@ button { font-family: inherit; }
 .scene-bg .scene { background-position: center; background-size: cover; opacity: 0; transition: opacity .8s ease; }
 .scene-bg .scene.on { opacity: 1; }
 
-/* Phụ đề phủ trên khung phát, kiểu caption YouTube */
-.subtitle-overlay { position: absolute; left: 50%; top: auto; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; padding: 14px 22px; text-align: center; }
-@media (max-width: 640px) { .subtitle-overlay { position: relative; transform: none; left: auto; top: auto; bottom: auto; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; } }
+/* Phụ đề tách khỏi hình minh hoạ, nằm dưới khung phát trên mọi màn hình */
+.subtitle-overlay { position: relative; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; text-align: center; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 180px; }
+@media (max-width: 640px) { .subtitle-overlay { min-height: 199px; } }
 .subtitle-overlay.off { display: none; }
+/* Toàn màn hình: phụ đề đè lên hình minh hoạ ở dưới khung phát */
+.subtitle-overlay.fs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; margin-top: 0; min-height: 0; }
 .sub-zh { font-size: var(--sub-size); font-weight: 700; line-height: 2.3; color: #fff; font-family: "STKaiti", "KaiTi", "Kaiti SC", "STKaiti SC", "Noto Serif CJK SC", serif; }
 .sub-zh .sub-hint { font-size: 14px; font-weight: 400; color: #e5e5e5; }
 ruby { line-height: 2.3; }
@@ -344,9 +346,17 @@ function enterFullscreen() {
   tryLockLandscape();
 }
 document.addEventListener('fullscreenchange', function() {
-  if (document.fullscreenElement) { tryLockLandscape(); }
-  else {
+  var fsSub = document.getElementById('subtitle');
+  var fsSlot = document.getElementById('sub-slot');
+  var fsStage = document.getElementById('stage');
+  if (document.fullscreenElement) {
+    tryLockLandscape();
+    if (fsSub && fsStage && fsSub.parentNode !== fsStage) fsStage.appendChild(fsSub);
+    if (fsSub) fsSub.classList.add('fs');
+  } else {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    if (fsSub && fsSlot && fsSub.parentNode !== fsSlot) fsSlot.appendChild(fsSub);
+    if (fsSub) fsSub.classList.remove('fs');
   }
 });
 document.getElementById('fs-btn').addEventListener('click', function() {
@@ -426,20 +436,11 @@ function updateChapter(t) {
 }
 
 
-/* Phụ đề trên điện thoại: đưa xuống dưới khung phát để cả câu luôn hiển thị */
+/* Phụ đề luôn nằm dưới khung phát (tách khỏi hình minh hoạ) trên mọi màn hình */
 var subSlotEl = document.getElementById('sub-slot');
 var stageEl = document.getElementById('stage');
 var subBarEl = document.getElementById('subtitle');
-function placeSubtitle() {
-  if (!subSlotEl || !subBarEl) return;
-  if (window.innerWidth <= 640) {
-    if (subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
-  } else {
-    if (subBarEl.parentNode !== stageEl) stageEl.insertBefore(subBarEl, stageEl.firstChild);
-  }
-}
-placeSubtitle();
-window.addEventListener('resize', placeSubtitle);
+if (subSlotEl && subBarEl && subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
 
 var SCENE_TIMES = [0.0, 6.38, 10.68, 21.74, 29.26, 36.68, 45.68, 55.5];
 var sceneEls = document.querySelectorAll('#scene-bg .scene');
