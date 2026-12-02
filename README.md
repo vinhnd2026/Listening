@@ -18,8 +18,8 @@ Trang chủ: https://vinhhsk.io.vn/Listening/
 | `06-hoi-duong/` | Hỏi đường / Đi taxi | 18 |
 | `07-khach-san/` | Ở khách sạn | 19 |
 
-Bài 01–03 dùng file audio 2 giọng ElevenLabs (Yu-Ting + Evan Zhao, 1:10 / 1:09 / 1:06, 8 hình minh
-hoạ mỗi bài); bài 04–07 dùng giọng VibeVoice (Xinran / Anchen).
+Bài 01–04 dùng file audio 2 giọng ElevenLabs (Yu-Ting + Evan Zhao, 1:10 / 1:09 / 1:06 / 1:14, 8 hình minh
+hoạ mỗi bài); bài 05–07 dùng giọng VibeVoice (Xinran / Anchen).
 
 ## Nghe truyện (4 bài)
 
