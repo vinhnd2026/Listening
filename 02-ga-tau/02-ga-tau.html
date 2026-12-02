@@ -15,20 +15,31 @@ button { font-family: inherit; }
 /* --- Khung phát, kiểu trình phát video --- */
 .player { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; }
 .stage { position: absolute; inset: 0; }
+
 /* Hiệu ứng gợn sóng khi chạm vào màn hình để tạm dừng / tiếp tục */
 .ripple-ring { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 0 14px rgba(255,255,255,.35), inset 0 0 14px rgba(255,255,255,.25); pointer-events: none; animation: ripple-ring .65s ease-out forwards; z-index: 5; }
 .ripple-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); animation: ripple-ring .65s ease-out .12s forwards; }
 @keyframes ripple-ring { from { transform: scale(.15); opacity: .95; } to { transform: scale(1); opacity: 0; } }
 
-/* Phụ đề phủ trên khung phát, kiểu caption YouTube */
+/* Lớp phủ loading: hiện % tải audio, đủ 100% thì ẩn */
+.loading-overlay { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; pointer-events: none; transition: opacity .35s; }
+.loading-overlay.done { opacity: 0; visibility: hidden; }
+.loading-box { text-align: center; }
+.loading-spinner { width: 36px; height: 36px; margin: 0 auto 10px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 18px; font-weight: 600; }
+
 /* Nền đổi theo cảnh (chỉ trang mẫu dùng, các trang khác chỉ có 1 lớp nền) */
 .scene-bg, .scene-bg .scene { position: absolute; inset: 0; }
 .scene-bg .scene { background-position: center; background-size: cover; opacity: 0; transition: opacity .8s ease; }
 .scene-bg .scene.on { opacity: 1; }
 
-.subtitle-overlay { position: absolute; left: 50%; top: auto; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; padding: 14px 22px; text-align: center; }
+/* Phụ đề tách khỏi hình minh hoạ, nằm dưới khung phát trên mọi màn hình */
+.subtitle-overlay { position: relative; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; background: linear-gradient(135deg, rgba(59, 130, 246, .58), rgba(37, 99, 235, .52)); border-radius: 10px; text-align: center; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 180px; }
+@media (max-width: 640px) { .subtitle-overlay { min-height: 199px; } }
 .subtitle-overlay.off { display: none; }
-@media (max-width: 640px) { .subtitle-overlay { position: relative; transform: none; left: auto; top: auto; bottom: auto; width: 100%; max-width: 100%; margin-top: 10px; padding: 12px 16px; } }
+/* Toàn màn hình: phụ đề đè lên hình minh hoạ ở dưới khung phát */
+.subtitle-overlay.fs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; margin-top: 0; min-height: 0; }
 .sub-zh { font-size: var(--sub-size); font-weight: 700; line-height: 2.3; color: #fff; font-family: "STKaiti", "KaiTi", "Kaiti SC", "STKaiti SC", "Noto Serif CJK SC", serif; }
 .sub-zh .sub-hint { font-size: 14px; font-weight: 400; color: #e5e5e5; }
 ruby { line-height: 2.3; }
@@ -105,7 +116,6 @@ body.hide-trans .story-trans { display: none; }
 <body class="hide-trans hide-pinyin">
 <div class="wrap">
   <div class="player paused" id="player-box">
-    <div class="stage" id="stage">
 <div class="scene-bg" id="scene-bg">
   <div class="scene on" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('02-scene1.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('02-scene2.jpg')"></div>
@@ -116,6 +126,13 @@ body.hide-trans .story-trans { display: none; }
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('02-scene7.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('02-scene8.jpg')"></div>
 </div>
+    <div class="stage" id="stage">
+      <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-box">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Đang tải… <span id="loading-pct">0%</span></div>
+        </div>
+      </div>
       <div class="subtitle-overlay" id="subtitle">
         <div class="sub-zh" id="sub-zh"><span class="sub-hint">▶ Bấm phát để nghe — phụ đề sẽ chạy theo tiếng đọc.</span></div>
         <div class="story-trans" id="sub-vi"></div>
@@ -125,7 +142,7 @@ body.hide-trans .story-trans { display: none; }
         <div class="ctrl-row">
           <button class="ctrl-btn" id="play-btn" aria-label="Phát / tạm dừng"><span class="icon">▶</span></button>
           <input class="vol" id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng">
-          <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">1:16</span></span></span>
+          <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">1:10</span></span></span>
           <span class="spacer"></span>
           <button class="ctrl-btn" id="speed-btn" title="Tốc độ">1×</button>
           <button class="ctrl-btn" id="font-minus" title="Chữ nhỏ hơn">A−</button>
@@ -141,7 +158,7 @@ body.hide-trans .story-trans { display: none; }
   <div id="sub-slot"></div>
 
   <h1 class="video-title">HSK 3 — Hội thoại 2 · Ở ga tàu</h1>
-  <p class="meta-line">18 lượt thoại · 1:16 · MP3 · 0,9 MB · Tiểu Hồng &amp; Tiểu Minh</p>
+  <p class="meta-line">18 lượt thoại · 1:10 · MP3 · 1,1 MB · Tiểu Hồng &amp; Tiểu Minh</p>
 
   <div class="channel-row">
     <div class="avatar">V</div>
@@ -171,12 +188,12 @@ body.hide-trans .story-trans { display: none; }
   </div>
 </div>
 
-<audio id="player" preload="metadata" src="02-ga-tau.mp3"></audio>
+<audio id="player" preload="auto" src="02-ga-tau.mp3"></audio>
 
 <script>
 var player = document.getElementById('player');
-var SUBS = [[0.0, 4.56], [4.56, 8.7], [8.8, 12.6], [12.6, 14.9], [15.3, 21.12], [21.5, 26.06], [26.06, 28.66], [28.66, 34.52], [34.52, 37.64], [37.64, 41.58], [41.58, 46.34], [46.34, 48.94], [49.28, 51.7], [51.7, 55.24], [55.24, 59.74], [59.74, 64.44], [64.44, 68.16], [68.56, 75.38]];
-var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>吧<rt>ba</rt></ruby>，<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>去<rt>qù</rt></ruby>。", "vi": "Tiểu Hồng, chúng ta đi ga tàu nhé, tàu 10 giờ chạy, chúng ta phải đi sớm một chút."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>？<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>远<rt>yuǎn</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Được. Ga tàu ở phía nào? Cách đây xa không?"}, {"zh": "<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>公<rt>gōng</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Ga tàu ở phía bắc, cách đây không xa. Chúng ta đi xe buýt nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>票<rt>piào</rt></ruby>？", "vi": "Được. Chúng ta mua vé ở đâu?"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>自<rt>zì</rt></ruby><ruby>动<rt>dòng</rt></ruby><ruby>售<rt>shòu</rt></ruby><ruby>票<rt>piào</rt></ruby><ruby>机<rt>jī</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>票<rt>piào</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。<ruby>可<rt>kě</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>没<rt>méi</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>硬<rt>yìng</rt></ruby><ruby>币<rt>bì</rt></ruby>，<ruby>你<rt>nǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Chúng ta mua vé ở máy bán vé tự động, rất tiện. Nhưng mình không có tiền xu, cậu có không?"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>有<rt>yǒu</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>看<rt>kàn</rt></ruby>，<ruby>票<rt>piào</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>台<rt>tái</rt></ruby>。", "vi": "Mình có. Cậu xem, mua vé xong rồi. Tàu của chúng ta ở sân ga số 3."}, {"zh": "<ruby>现<rt>xiàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>点<rt>diǎn</rt></ruby>？<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>？", "vi": "Bây giờ mấy giờ? Tàu mấy giờ chạy?"}, {"zh": "<ruby>现<rt>xiàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>九<rt>jiǔ</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>半<rt>bàn</rt></ruby>，<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>，<ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Bây giờ 9 giờ rưỡi, tàu 10 giờ chạy. Chúng ta còn thời gian, đi cửa hàng mua nước trước nhé."}, {"zh": "<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>看<rt>kàn</rt></ruby>。", "vi": "Trong ga có một cửa hàng lớn, chúng ta đi xem nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>多<rt>duō</rt></ruby>，<ruby>服<rt>fú</rt></ruby><ruby>务<rt>wù</rt></ruby><ruby>员<rt>yuán</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>。", "vi": "Được. Trong cửa hàng rất đông người, nhân viên rất bận."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>瓶<rt>píng</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Chúng ta mua hai chai nước và một ít trái cây nhé. Trên tàu ăn trái cây rất tốt."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>少<rt>shǎo</rt></ruby><ruby>钱<rt>qián</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>斤<rt>jīn</rt></ruby>？", "vi": "Được. Trái cây bao nhiêu tiền một cân?"}, {"zh": "<ruby>二<rt>èr</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>斤<rt>jīn</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>斤<rt>jīn</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Hai mươi đồng một cân. Chúng ta mua hai cân nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>买<rt>mǎi</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>台<rt>tái</rt></ruby><ruby>等<rt>děng</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Được. Mua xong, chúng ta đi sân ga số 3 đợi tàu nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>多<rt>duō</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>心<rt>xīn</rt></ruby>，<ruby>不<rt>bú</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>错<rt>cuò</rt></ruby><ruby>了<rt>le</rt></ruby>。", "vi": "Được. Trong ga rất đông người, chúng ta phải cẩn thận, đừng đi nhầm."}, {"zh": "<ruby>对<rt>duì</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>从<rt>cóng</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>门<rt>mén</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>车<rt>chē</rt></ruby>，<ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>从<rt>cóng</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>门<rt>mén</rt></ruby><ruby>下<rt>xià</rt></ruby><ruby>车<rt>chē</rt></ruby>。", "vi": "Đúng. Chúng ta lên xe từ cửa trước, đến Bắc Kinh thì xuống từ cửa sau."}, {"zh": "<ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>，<ruby>坐<rt>zuò</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>长<rt>zhǎng</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>？", "vi": "Bắc Kinh cách đây rất xa, đi tàu mất bao lâu?"}, {"zh": "<ruby>要<rt>yào</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>时<rt>shí</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>挤<rt>jǐ</rt></ruby>，<ruby>不<rt>bù</rt></ruby><ruby>过<rt>guò</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>聊<rt>liáo</rt></ruby><ruby>天<rt>tiān</rt></ruby>。", "vi": "Mất năm tiếng. Trên tàu rất đông, nhưng chúng ta có thể vừa đọc sách vừa trò chuyện."}];
+var SUBS = [[0.0, 4.8], [4.8, 8.4], [8.96, 12.9], [12.9, 14.9], [14.9, 19.4], [19.76, 24.04], [24.44, 26.7], [26.7, 32.3], [32.3, 35.4], [35.4, 38.96], [38.96, 43.52], [43.52, 45.88], [46.4, 48.8], [48.8, 52.32], [52.32, 57.08], [57.08, 60.76], [60.76, 64.26], [64.26, 69.92]];
+var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>吧<rt>ba</rt></ruby>，<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>去<rt>qù</rt></ruby>。", "vi": "Tiểu Hồng, chúng ta đi ga tàu nhé, tàu 10 giờ chạy, chúng ta phải đi sớm một chút."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>？<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>远<rt>yuǎn</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Được. Ga tàu ở phía nào? Cách đây xa không?"}, {"zh": "<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>公<rt>gōng</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Ga tàu ở phía bắc, cách đây không xa. Chúng ta đi xe buýt nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>票<rt>piào</rt></ruby>？", "vi": "Được. Chúng ta mua vé ở đâu?"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>自<rt>zì</rt></ruby><ruby>动<rt>dòng</rt></ruby><ruby>售<rt>shòu</rt></ruby><ruby>票<rt>piào</rt></ruby><ruby>机<rt>jī</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>票<rt>piào</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>带<rt>dài</rt></ruby><ruby>身<rt>shēn</rt></ruby><ruby>份<rt>fèn</rt></ruby><ruby>证<rt>zhèng</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Chúng ta mua vé ở máy bán vé tự động, rất tiện. Cậu mang theo chứng minh thư chưa?"}, {"zh": "<ruby>带<rt>dài</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>看<rt>kàn</rt></ruby>，<ruby>票<rt>piào</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>台<rt>tái</rt></ruby>。", "vi": "Mang rồi. Cậu xem, mua vé xong rồi. Tàu của chúng ta ở sân ga số 3."}, {"zh": "<ruby>现<rt>xiàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>点<rt>diǎn</rt></ruby>？<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>？", "vi": "Bây giờ mấy giờ? Tàu mấy giờ chạy?"}, {"zh": "<ruby>现<rt>xiàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>九<rt>jiǔ</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>半<rt>bàn</rt></ruby>，<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>，<ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Bây giờ 9 giờ rưỡi, tàu 10 giờ chạy. Chúng ta còn thời gian, đi cửa hàng mua nước trước nhé."}, {"zh": "<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>看<rt>kàn</rt></ruby>。", "vi": "Trong ga có một cửa hàng lớn, chúng ta đi xem nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>多<rt>duō</rt></ruby>，<ruby>服<rt>fú</rt></ruby><ruby>务<rt>wù</rt></ruby><ruby>员<rt>yuán</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>。", "vi": "Được. Trong cửa hàng rất đông người, nhân viên rất bận."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>瓶<rt>píng</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Chúng ta mua hai chai nước và một ít trái cây nhé. Trên tàu ăn trái cây rất tốt."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>少<rt>shǎo</rt></ruby><ruby>钱<rt>qián</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>斤<rt>jīn</rt></ruby>？", "vi": "Được. Trái cây bao nhiêu tiền một cân?"}, {"zh": "<ruby>二<rt>èr</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>斤<rt>jīn</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>斤<rt>jīn</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Hai mươi đồng một cân. Chúng ta mua hai cân nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>买<rt>mǎi</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>台<rt>tái</rt></ruby><ruby>等<rt>děng</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Được. Mua xong, chúng ta đi sân ga số 3 đợi tàu nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>多<rt>duō</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>心<rt>xīn</rt></ruby>，<ruby>不<rt>bú</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>错<rt>cuò</rt></ruby><ruby>了<rt>le</rt></ruby>。", "vi": "Được. Trong ga rất đông người, chúng ta phải cẩn thận, đừng đi nhầm."}, {"zh": "<ruby>对<rt>duì</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>座<rt>zuò</rt></ruby><ruby>位<rt>wèi</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>厢<rt>xiāng</rt></ruby>，<ruby>快<rt>kuài</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Đúng. Chỗ ngồi của chúng ta ở toa số 5, mau lên tàu đi."}, {"zh": "<ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>，<ruby>坐<rt>zuò</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>长<rt>zhǎng</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>？", "vi": "Bắc Kinh cách đây rất xa, đi tàu mất bao lâu?"}, {"zh": "<ruby>要<rt>yào</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>时<rt>shí</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>少<rt>shǎo</rt></ruby>，<ruby>不<rt>bú</rt></ruby><ruby>过<rt>guò</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>聊<rt>liáo</rt></ruby><ruby>天<rt>tiān</rt></ruby>。", "vi": "Mất năm tiếng. Trên tàu cũng khá đông người, nhưng chúng ta có thể vừa đọc sách vừa trò chuyện."}];
 var playerBox = document.getElementById('player-box');
 var subBar = document.getElementById('subtitle');
 var subZh = document.getElementById('sub-zh');
@@ -253,6 +270,63 @@ player.addEventListener('play', function() { setPlayingUI(true); });
 player.addEventListener('pause', function() { setPlayingUI(false); });
 player.addEventListener('loadedmetadata', function() { durTimeEl.textContent = fmt(player.duration); });
 
+/* Loading: hiện % đã tải (audio + ảnh minh hoạ), đủ 100% thì ẩn lớp phủ */
+var loadingOverlay = document.getElementById('loading-overlay');
+var loadingPct = document.getElementById('loading-pct');
+var loadingDone = false;
+var audioPct = 0, imgPct = 0, imgTotal = 0, imgLoaded = 0;
+function hideLoading() {
+  if (loadingDone) return;
+  loadingDone = true;
+  loadingPct.textContent = '100%';
+  loadingOverlay.classList.add('done');
+}
+function updateLoading() {
+  if (loadingDone) return;
+  var total = 1 + imgTotal; /* 1 audio + N ảnh, mỗi tài nguyên một phần bằng nhau */
+  var pct = Math.min(100, Math.round((audioPct + imgPct * imgTotal) / total));
+  loadingPct.textContent = pct + '%';
+  if (pct >= 100) hideLoading();
+}
+function updateAudioPct() {
+  if (player.duration && isFinite(player.duration) && player.buffered && player.buffered.length) {
+    var end = player.buffered.end(player.buffered.length - 1);
+    audioPct = Math.min(100, Math.round(end / player.duration * 100));
+  }
+  updateLoading();
+}
+/* Tải trước các ảnh minh hoạ trong .scene và đếm số ảnh đã xong (kể cả ảnh lỗi để không kẹt) */
+(function preloadScenes() {
+  var urls = [];
+  document.querySelectorAll('#scene-bg .scene').forEach(function(el) {
+    var bg = el.style.backgroundImage || '';
+    var m = bg.match(/url\(['"]?([^'")]+)['"]?\)/);
+    if (m && m[1] && urls.indexOf(m[1]) < 0) urls.push(m[1]);
+  });
+  imgTotal = urls.length;
+  if (!imgTotal) { imgPct = 100; updateLoading(); return; }
+  urls.forEach(function(u) {
+    var im = new Image();
+    var done = function() {
+      if (im._counted) return;
+      im._counted = true;
+      imgLoaded++;
+      imgPct = Math.min(100, Math.round(imgLoaded / imgTotal * 100));
+      updateLoading();
+    };
+    im.onload = done;
+    im.onerror = done; /* ảnh lỗi vẫn tính là xong để loading không kẹt ở <100% */
+    im.src = u;
+    if (im.complete) done(); /* ảnh đã có trong cache */
+  });
+})();
+player.addEventListener('progress', updateAudioPct);
+player.addEventListener('loadedmetadata', updateAudioPct);
+player.addEventListener('canplaythrough', function() { if (imgPct >= 100) hideLoading(); });
+player.addEventListener('play', function() { hideLoading(); });
+player.addEventListener('error', function() { hideLoading(); });
+if (player.readyState >= 3) updateAudioPct();
+
 document.getElementById('vol').addEventListener('input', function(e) { player.volume = parseFloat(e.target.value); });
 
 document.getElementById('progress').addEventListener('click', function(e) {
@@ -302,9 +376,17 @@ function enterFullscreen() {
   tryLockLandscape();
 }
 document.addEventListener('fullscreenchange', function() {
-  if (document.fullscreenElement) { tryLockLandscape(); }
-  else {
+  var fsSub = document.getElementById('subtitle');
+  var fsSlot = document.getElementById('sub-slot');
+  var fsStage = document.getElementById('stage');
+  if (document.fullscreenElement) {
+    tryLockLandscape();
+    if (fsSub && fsStage && fsSub.parentNode !== fsStage) fsStage.appendChild(fsSub);
+    if (fsSub) fsSub.classList.add('fs');
+  } else {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    if (fsSub && fsSlot && fsSub.parentNode !== fsSlot) fsSlot.appendChild(fsSub);
+    if (fsSub) fsSub.classList.remove('fs');
   }
 });
 document.getElementById('fs-btn').addEventListener('click', function() {
@@ -363,7 +445,7 @@ document.addEventListener('keydown', function(e) {
 });
 
 /* Phụ lục 16 cảnh kiểu chapters: bấm để nhảy tới, cảnh đang nghe được tô sáng */
-var SCENES = [{"t": 0.0, "title": "Tiểu Minh: 小红我们去火车站吧火车十点开我们"}, {"t": 4.56, "title": "Tiểu Hồng: 好火车站在哪边离这里远吗"}, {"t": 8.8, "title": "Tiểu Minh: 火车站在北边离这里不远我们坐公交"}, {"t": 12.6, "title": "Tiểu Hồng: 好我们在哪儿买票"}, {"t": 15.3, "title": "Tiểu Minh: 我们在自动售票机买票很方便可是我"}, {"t": 21.5, "title": "Tiểu Hồng: 我有你看票买好了我们的火车在三号"}, {"t": 26.06, "title": "Tiểu Minh: 现在几点火车几点开"}, {"t": 28.66, "title": "Tiểu Hồng: 现在九点半火车十点开我们还有时间"}, {"t": 34.52, "title": "Tiểu Minh: 火车站里有一个大商店我们去看看"}, {"t": 37.64, "title": "Tiểu Hồng: 好商店里人很多服务员很忙"}, {"t": 41.58, "title": "Tiểu Minh: 我们买两瓶水和一点儿水果吧火车上"}, {"t": 46.34, "title": "Tiểu Hồng: 好水果多少钱一斤"}, {"t": 49.28, "title": "Tiểu Minh: 二十块一斤我们买两斤吧"}, {"t": 51.7, "title": "Tiểu Hồng: 好买完了我们去三号站台等火车吧"}, {"t": 55.24, "title": "Tiểu Minh: 好车站里人很多我们要小心不要走错"}, {"t": 59.74, "title": "Tiểu Hồng: 对我们从前门上车到了北京从后门下"}, {"t": 64.44, "title": "Tiểu Minh: 北京离这里很远坐火车要多长时间"}, {"t": 68.56, "title": "Tiểu Hồng: 要五个小时火车上很挤不过我们可以"}];
+var SCENES = [{"t": 0.0, "title": "小明: 小红，我们去火车站吧，火车十点开，我们要早一点儿去。"}, {"t": 4.8, "title": "小红: 好。火车站在哪边？离这里远吗？"}, {"t": 8.96, "title": "小明: 火车站在北边，离这里不远。我们坐公交车去吧。"}, {"t": 12.9, "title": "小红: 好。我们在哪儿买票？"}, {"t": 14.9, "title": "小明: 我们在自动售票机买票，很方便。你带身份证了吗？"}, {"t": 19.76, "title": "小红: 带了。你看，票买好了。我们的火车在三号站台。"}, {"t": 24.44, "title": "小明: 现在几点？火车几点开？"}, {"t": 26.7, "title": "小红: 现在九点半，火车十点开。我们还有时间，先去商店买水吧。"}, {"t": 32.3, "title": "小明: 火车站里有一个大商店，我们去看看。"}, {"t": 35.4, "title": "小红: 好。商店里人很多，服务员很忙。"}, {"t": 38.96, "title": "小明: 我们买两瓶水和一点儿水果吧。火车上吃水果很好。"}, {"t": 43.52, "title": "小红: 好。水果多少钱一斤？"}, {"t": 46.4, "title": "小明: 二十块一斤。我们买两斤吧。"}, {"t": 48.8, "title": "小红: 好。买完了，我们去三号站台等火车吧。"}, {"t": 52.32, "title": "小明: 好。车站里人很多，我们要小心，不要走错了。"}, {"t": 57.08, "title": "小红: 对。我们的座位在五号车厢，快上车吧。"}, {"t": 60.76, "title": "小明: 北京离这里很远，坐火车要多长时间？"}, {"t": 64.26, "title": "小红: 要五个小时。火车上人不少，不过我们可以一边看书一边聊天。"}];
 var chapterList = document.getElementById('chapter-list');
 var chapterRows = [];
 SCENES.forEach(function(sc) {
@@ -383,6 +465,23 @@ function updateChapter(t) {
   chapterRows.forEach(function(r, i) { r.classList.toggle('active', i === cur); });
 }
 
+
+/* Phụ đề luôn nằm dưới khung phát (tách khỏi hình minh hoạ) trên mọi màn hình */
+var subSlotEl = document.getElementById('sub-slot');
+var stageEl = document.getElementById('stage');
+var subBarEl = document.getElementById('subtitle');
+if (subSlotEl && subBarEl && subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
+
+var SCENE_TIMES = [0.0, 8.96, 12.9, 19.76, 26.7, 35.4, 46.4, 57.08];
+var sceneEls = document.querySelectorAll('#scene-bg .scene');
+var activeSceneBg = 0;
+function updateSceneBg(t) {
+  var cur = 0;
+  for (var k = 0; k < SCENE_TIMES.length; k++) { if (t >= SCENE_TIMES[k]) cur = k; }
+  if (cur === activeSceneBg) return;
+  activeSceneBg = cur;
+  sceneEls.forEach(function(el, i) { el.classList.toggle('on', i === cur); });
+}
 /* Nút tương tác kiểu YouTube (chỉ lưu trong trang) */
 var liked = false, disliked = false;
 document.getElementById('like-btn').addEventListener('click', function() {
@@ -402,32 +501,6 @@ document.getElementById('share-btn').addEventListener('click', function() {
   function done() { btn.textContent = '✓ Đã sao chép'; setTimeout(function() { btn.textContent = '↗ Chia sẻ'; }, 2000); }
   if (navigator.clipboard) { navigator.clipboard.writeText(location.href).then(done, done); } else { done(); }
 });
-
-/* Phụ đề trên điện thoại: đưa xuống dưới khung phát để cả câu luôn hiển thị */
-var subSlotEl = document.getElementById('sub-slot');
-var stageEl = document.getElementById('stage');
-var subBarEl = document.getElementById('subtitle');
-function placeSubtitle() {
-  if (!subSlotEl || !subBarEl) return;
-  if (window.innerWidth <= 640) {
-    if (subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
-  } else {
-    if (subBarEl.parentNode !== stageEl) stageEl.insertBefore(subBarEl, stageEl.firstChild);
-  }
-}
-placeSubtitle();
-window.addEventListener('resize', placeSubtitle);
-
-var SCENE_TIMES = [0.0, 8.8, 15.3, 26.06, 34.52, 41.58, 51.7, 64.44];
-var sceneEls = document.querySelectorAll('#scene-bg .scene');
-var activeSceneBg = 0;
-function updateSceneBg(t) {
-  var cur = 0;
-  for (var k = 0; k < SCENE_TIMES.length; k++) { if (t >= SCENE_TIMES[k]) cur = k; }
-  if (cur === activeSceneBg) return;
-  activeSceneBg = cur;
-  sceneEls.forEach(function(el, i) { el.classList.toggle('on', i === cur); });
-}
 </script>
 </body>
 </html>
