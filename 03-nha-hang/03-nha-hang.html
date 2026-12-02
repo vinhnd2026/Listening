@@ -39,7 +39,7 @@ button { font-family: inherit; }
 @media (max-width: 640px) { .subtitle-overlay { min-height: 199px; } }
 .subtitle-overlay.off { display: none; }
 /* Toàn màn hình: phụ đề đè lên hình minh hoạ ở dưới khung phát */
-.subtitle-overlay.fs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; margin-top: 0; min-height: 0; }
+.subtitle-overlay.fs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: 92%; max-width: 92%; margin-top: 0; min-height: 0; transition: bottom .3s; }
 .sub-zh { font-size: var(--sub-size); font-weight: 700; line-height: 2.3; color: #fff; font-family: "STKaiti", "KaiTi", "Kaiti SC", "STKaiti SC", "Noto Serif CJK SC", serif; }
 .sub-zh .sub-hint { font-size: 14px; font-weight: 400; color: #e5e5e5; }
 ruby { line-height: 2.3; }
@@ -50,8 +50,12 @@ body.hide-trans .story-trans { display: none; }
 #sub-vi { margin-bottom: 0; }
 
 /* Thanh điều khiển dưới khung phát */
-.controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); opacity: 0; transition: opacity .2s; }
+.controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); opacity: 0; transition: opacity .3s; }
 .player:hover .controls, .player.paused .controls { opacity: 1; }
+/* Toàn màn hình: tự động ẩn thanh điều khiển sau 3s không tương tác (như YouTube) */
+.player:fullscreen.controls-hidden { cursor: none; }
+.player:fullscreen.controls-hidden .controls { opacity: 0; pointer-events: none; }
+.player:fullscreen.controls-hidden .subtitle-overlay.fs { bottom: 16px; }
 .progress { height: 5px; background: rgba(255, 255, 255, .35); border-radius: 5px; cursor: pointer; margin-bottom: 8px; }
 .progress-fill { height: 100%; width: 0; background: #ff0000; border-radius: 5px; position: relative; }
 .progress-fill::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: #ff0000; }
@@ -76,11 +80,6 @@ body.hide-trans .story-trans { display: none; }
 .channel-row .spacer { flex: 1; }
 
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.pill-group { display: flex; background: #f2f2f2; border-radius: 999px; overflow: hidden; }
-.pill-group button { background: none; border: none; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-.pill-group button:hover { background: #e5e5e5; }
-.pill-group button + button { border-left: 1px solid #d9d9d9; }
-.pill-group button.active { color: #0f766e; }
 .pill { background: #f2f2f2; border: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #0f0f0f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .pill:hover { background: #e5e5e5; }
 
@@ -169,10 +168,6 @@ body.hide-trans .story-trans { display: none; }
   </div>
 
   <div class="action-row">
-    <div class="pill-group">
-      <button id="like-btn">👍 <span id="like-count">0</span></button>
-      <button id="dislike-btn">👎</button>
-    </div>
     <button class="pill" id="share-btn">↗ Chia sẻ</button>
     <a class="pill" href="03-nha-hang.mp3" download>⬇ Tải xuống</a>
     <button class="pill" id="restart-btn">↺ Nghe lại từ đầu</button>
@@ -375,6 +370,22 @@ function enterFullscreen() {
   if (pr && pr.catch) pr.catch(function() {});
   tryLockLandscape();
 }
+/* Toàn màn hình: tự động ẩn thanh điều khiển sau 3s không tương tác (như YouTube) */
+var hideControlsTimer = null;
+function showControls() { playerBox.classList.remove('controls-hidden'); }
+function scheduleHideControls() {
+  clearTimeout(hideControlsTimer);
+  if (!document.fullscreenElement) return;
+  hideControlsTimer = setTimeout(function() { playerBox.classList.add('controls-hidden'); }, 3000);
+}
+function pokeControls() {
+  if (!document.fullscreenElement) return;
+  showControls();
+  scheduleHideControls();
+}
+playerBox.addEventListener('mousemove', pokeControls);
+playerBox.addEventListener('touchstart', pokeControls, { passive: true });
+playerBox.addEventListener('click', pokeControls);
 document.addEventListener('fullscreenchange', function() {
   var fsSub = document.getElementById('subtitle');
   var fsSlot = document.getElementById('sub-slot');
@@ -383,10 +394,12 @@ document.addEventListener('fullscreenchange', function() {
     tryLockLandscape();
     if (fsSub && fsStage && fsSub.parentNode !== fsStage) fsStage.appendChild(fsSub);
     if (fsSub) fsSub.classList.add('fs');
+    scheduleHideControls();
   } else {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     if (fsSub && fsSlot && fsSub.parentNode !== fsSlot) fsSlot.appendChild(fsSub);
     if (fsSub) fsSub.classList.remove('fs');
+    clearTimeout(hideControlsTimer); playerBox.classList.remove('controls-hidden');
   }
 });
 document.getElementById('fs-btn').addEventListener('click', function() {
@@ -482,20 +495,6 @@ function updateSceneBg(t) {
   activeSceneBg = cur;
   sceneEls.forEach(function(el, i) { el.classList.toggle('on', i === cur); });
 }
-/* Nút tương tác kiểu YouTube (chỉ lưu trong trang) */
-var liked = false, disliked = false;
-document.getElementById('like-btn').addEventListener('click', function() {
-  liked = !liked; if (liked) disliked = false;
-  document.getElementById('like-count').textContent = liked ? 1 : 0;
-  this.classList.toggle('active', liked);
-  document.getElementById('dislike-btn').classList.toggle('active', disliked);
-});
-document.getElementById('dislike-btn').addEventListener('click', function() {
-  disliked = !disliked; if (disliked) liked = false;
-  document.getElementById('like-count').textContent = liked ? 1 : 0;
-  this.classList.toggle('active', disliked);
-  document.getElementById('like-btn').classList.toggle('active', liked);
-});
 document.getElementById('share-btn').addEventListener('click', function() {
   var btn = this;
   function done() { btn.textContent = '✓ Đã sao chép'; setTimeout(function() { btn.textContent = '↗ Chia sẻ'; }, 2000); }
