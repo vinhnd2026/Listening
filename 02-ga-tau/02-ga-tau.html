@@ -82,6 +82,18 @@ body.hide-trans .story-trans { display: none; }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .pill { background: #f2f2f2; border: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #0f0f0f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .pill:hover { background: #e5e5e5; }
+.pill.active { background: #dbeafe; color: #1d4ed8; }
+/* Dải thẻ từ (chế độ Học từ): 1 hàng cuộn ngang, cao cố định để không đẩy nội dung bên dưới */
+#word-strip { display: none; margin-top: 10px; gap: 8px; overflow-x: auto; overflow-y: hidden; height: 92px; padding: 2px; align-items: flex-start; scrollbar-width: thin; }
+body.learn-words #word-strip { display: flex; }
+.word-chip { flex: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; min-width: 88px; font-family: inherit; }
+.word-chip .w-zh { font-size: 17px; font-weight: 700; color: #0f0f0f; display: block; }
+.word-chip .w-py { font-size: 12px; color: #64748b; display: block; }
+.word-chip .w-vi { display: none; font-size: 13px; color: #166534; margin-top: 2px; }
+.word-chip .w-form { display: none; font-size: 12px; color: #64748b; margin-top: 2px; }
+.word-chip.open { background: #f0fdf4; border-color: #86efac; }
+.word-chip.open .w-vi, .word-chip.open .w-form { display: block; }
+.word-chip .w-tag { font-size: 10px; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; font-weight: 600; }
 
 .desc-box { background: #f2f2f2; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
 .desc-box .desc-meta { font-weight: 600; margin-bottom: 6px; }
@@ -155,6 +167,7 @@ body.hide-trans .story-trans { display: none; }
     </div>
   </div>
   <div id="sub-slot"></div>
+  <div id="word-strip"></div>
 
   <h1 class="video-title">HSK 3 — Hội thoại 2 · Ở ga tàu</h1>
   <p class="meta-line">18 lượt thoại · 1:09 · MP3 · 1,1 MB · Tiểu Hồng &amp; Tiểu Minh</p>
@@ -171,6 +184,7 @@ body.hide-trans .story-trans { display: none; }
     <button class="pill" id="share-btn">↗ Chia sẻ</button>
     <a class="pill" href="02-ga-tau.mp3" download>⬇ Tải xuống</a>
     <button class="pill" id="restart-btn">↺ Nghe lại từ đầu</button>
+    <button class="pill" id="learn-words-btn" title="Hiện thẻ từ của lượt đang nghe">📖 Học từ</button>
   </div>
 
   <div class="desc-box" id="desc-box">
@@ -188,6 +202,7 @@ body.hide-trans .story-trans { display: none; }
 <script>
 var player = document.getElementById('player');
 var SUBS = [[0.0, 4.86], [4.86, 8.44], [8.88, 12.82], [12.82, 14.86], [15.36, 19.48], [19.74, 24.1], [24.1, 26.66], [26.66, 32.12], [32.12, 35.26], [35.26, 38.9], [38.9, 43.44], [43.44, 45.72], [46.18, 48.48], [48.48, 51.94], [51.94, 56.16], [56.16, 59.72], [59.72, 63.24], [63.24, 68.88]];
+var WORDS = [{"i":0,"words":[{"py":"huǒ chē zhàn","vi":"ga tàu","w":"火车站"},{"py":"shí diǎn","vi":"mười giờ","w":"十点"},{"py":"zǎo yì diǎn ér","vi":"sớm một chút","w":"早一点儿"}]},{"i":1,"words":[{"py":"nǎ biān","vi":"phía nào","w":"哪边"},{"py":"lí","vi":"cách","w":"离"},{"py":"yuǎn","vi":"xa","w":"远"}]},{"i":2,"words":[{"py":"běi biān","vi":"phía bắc","w":"北边"},{"py":"bù yuǎn","vi":"không xa","w":"不远"},{"py":"gōng jiāo chē","vi":"xe buýt","w":"公交车"}]},{"i":3,"words":[{"py":"zài nǎ ér","vi":"ở đâu","w":"在哪儿"},{"py":"mǎi piào","vi":"mua vé","w":"买票"},{"py":"piào","vi":"vé","w":"票"}]},{"i":4,"words":[{"py":"zì dòng shòu piào jī","vi":"máy bán vé tự động","w":"自动售票机"},{"py":"fāng biàn","vi":"tiện lợi","w":"方便"},{"py":"shēn fèn zhèng","vi":"chứng minh thư","w":"身份证"}]},{"i":5,"words":[{"py":"dài","vi":"mang theo","w":"带"},{"py":"zhàn tái","vi":"sân ga","w":"站台"},{"py":"sān hào","vi":"số 3","w":"三号"}]},{"i":6,"words":[{"py":"xiàn zài","vi":"bây giờ","w":"现在"},{"py":"jǐ diǎn","vi":"mấy giờ","w":"几点"},{"py":"kāi","vi":"chạy (tàu chạy)","w":"开"}]},{"i":7,"words":[{"py":"jiǔ diǎn bàn","vi":"chín giờ rưỡi","w":"九点半"},{"py":"shí jiān","vi":"thời gian","w":"时间"},{"py":"shāng diàn","vi":"cửa hàng","w":"商店"}]},{"i":8,"words":[{"py":"huǒ chē zhàn","vi":"ga tàu","w":"火车站"},{"py":"dà","vi":"to, lớn","w":"大"},{"py":"kàn kàn","vi":"xem thử","w":"看看"}]},{"i":9,"words":[{"py":"hěn duō","vi":"rất nhiều","w":"很多"},{"py":"fú wù yuán","vi":"nhân viên phục vụ","w":"服务员"},{"py":"máng","vi":"bận","w":"忙"}]},{"i":10,"words":[{"py":"liǎng píng","vi":"hai chai","w":"两瓶"},{"py":"shuǐ guǒ","vi":"hoa quả","w":"水果"},{"py":"chī","vi":"ăn","w":"吃"}]},{"i":11,"words":[{"py":"duō shǎo qián","vi":"bao nhiêu tiền","w":"多少钱"},{"py":"yī jīn","vi":"một cân (500 g)","w":"一斤"},{"py":"jīn","vi":"cân (đơn vị)","w":"斤"}]},{"i":12,"words":[{"py":"èr shí","vi":"hai mươi","w":"二十"},{"py":"kuài","vi":"đồng (tệ)","w":"块"},{"py":"liǎng jīn","vi":"hai cân","w":"两斤"}]},{"i":13,"words":[{"py":"mǎi wán","vi":"mua xong","w":"买完"},{"py":"děng","vi":"đợi","w":"等"},{"py":"wán le","vi":"xong rồi","w":"完了"}]},{"i":14,"words":[{"py":"xiǎo xīn","vi":"cẩn thận","w":"小心"},{"py":"zǒu cuò","vi":"đi nhầm","w":"走错"},{"py":"bú yào","vi":"đừng","w":"不要"}]},{"i":15,"words":[{"py":"zuò wèi","vi":"chỗ ngồi","w":"座位"},{"py":"chē xiāng","vi":"toa tàu","w":"车厢"},{"py":"shàng chē","vi":"lên tàu","w":"上车"}]},{"i":16,"words":[{"py":"běi jīng","vi":"Bắc Kinh","w":"北京"},{"py":"hěn yuǎn","vi":"rất xa","w":"很远"},{"py":"duō cháng shí jiān","vi":"bao lâu","w":"多长时间"}]},{"i":17,"words":[{"py":"wǔ gè xiǎo shí","vi":"năm tiếng đồng hồ","w":"五个小时"},{"py":"yī biān","vi":"vừa… vừa…","w":"一边"},{"lh":true,"py":"liáo tiān","vi":"trò chuyện","w":"聊天"}]}];
 var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>吧<rt>ba</rt></ruby>，<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>去<rt>qù</rt></ruby>。", "vi": "Tiểu Hồng, chúng ta đi ga tàu nhé, tàu 10 giờ chạy, chúng ta phải đi sớm một chút."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>？<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>远<rt>yuǎn</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Được. Ga tàu ở phía nào? Cách đây xa không?"}, {"zh": "<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>公<rt>gōng</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Ga tàu ở phía bắc, cách đây không xa. Chúng ta đi xe buýt nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>票<rt>piào</rt></ruby>？", "vi": "Được. Chúng ta mua vé ở đâu?"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>自<rt>zì</rt></ruby><ruby>动<rt>dòng</rt></ruby><ruby>售<rt>shòu</rt></ruby><ruby>票<rt>piào</rt></ruby><ruby>机<rt>jī</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>票<rt>piào</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>带<rt>dài</rt></ruby><ruby>身<rt>shēn</rt></ruby><ruby>份<rt>fèn</rt></ruby><ruby>证<rt>zhèng</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Chúng ta mua vé ở máy bán vé tự động, rất tiện. Cậu mang theo chứng minh thư chưa?"}, {"zh": "<ruby>带<rt>dài</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>看<rt>kàn</rt></ruby>，<ruby>票<rt>piào</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>台<rt>tái</rt></ruby>。", "vi": "Mang rồi. Cậu xem, mua vé xong rồi. Tàu của chúng ta ở sân ga số 3."}, {"zh": "<ruby>现<rt>xiàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>点<rt>diǎn</rt></ruby>？<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>？", "vi": "Bây giờ mấy giờ? Tàu mấy giờ chạy?"}, {"zh": "<ruby>现<rt>xiàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>九<rt>jiǔ</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>半<rt>bàn</rt></ruby>，<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>开<rt>kāi</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>，<ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Bây giờ 9 giờ rưỡi, tàu 10 giờ chạy. Chúng ta còn thời gian, đi cửa hàng mua nước trước nhé."}, {"zh": "<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>看<rt>kàn</rt></ruby>。", "vi": "Trong ga có một cửa hàng lớn, chúng ta đi xem nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>多<rt>duō</rt></ruby>，<ruby>服<rt>fú</rt></ruby><ruby>务<rt>wù</rt></ruby><ruby>员<rt>yuán</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>。", "vi": "Được. Trong cửa hàng rất đông người, nhân viên rất bận."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>瓶<rt>píng</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Chúng ta mua hai chai nước và một ít trái cây nhé. Trên tàu ăn trái cây rất tốt."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>少<rt>shǎo</rt></ruby><ruby>钱<rt>qián</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>斤<rt>jīn</rt></ruby>？", "vi": "Được. Trái cây bao nhiêu tiền một cân?"}, {"zh": "<ruby>二<rt>èr</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>斤<rt>jīn</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>斤<rt>jīn</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Hai mươi đồng một cân. Chúng ta mua hai cân nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>买<rt>mǎi</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>台<rt>tái</rt></ruby><ruby>等<rt>děng</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Được. Mua xong, chúng ta đi sân ga số 3 đợi tàu nhé."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>车<rt>chē</rt></ruby><ruby>站<rt>zhàn</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>多<rt>duō</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>心<rt>xīn</rt></ruby>，<ruby>不<rt>bú</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>错<rt>cuò</rt></ruby><ruby>了<rt>le</rt></ruby>。", "vi": "Được. Trong ga rất đông người, chúng ta phải cẩn thận, đừng đi nhầm."}, {"zh": "<ruby>对<rt>duì</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>座<rt>zuò</rt></ruby><ruby>位<rt>wèi</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>号<rt>hào</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>厢<rt>xiāng</rt></ruby>，<ruby>快<rt>kuài</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Đúng. Chỗ ngồi của chúng ta ở toa số 5, mau lên tàu đi."}, {"zh": "<ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>，<ruby>坐<rt>zuò</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>长<rt>zhǎng</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>？", "vi": "Bắc Kinh cách đây rất xa, đi tàu mất bao lâu?"}, {"zh": "<ruby>要<rt>yào</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>个<rt>gè</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>时<rt>shí</rt></ruby>。<ruby>火<rt>huǒ</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>少<rt>shǎo</rt></ruby>，<ruby>不<rt>bú</rt></ruby><ruby>过<rt>guò</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>聊<rt>liáo</rt></ruby><ruby>天<rt>tiān</rt></ruby>。", "vi": "Mất năm tiếng. Trên tàu cũng khá đông người, nhưng chúng ta có thể vừa đọc sách vừa trò chuyện."}];
 var playerBox = document.getElementById('player-box');
 var subBar = document.getElementById('subtitle');
@@ -357,6 +372,36 @@ document.getElementById('speed-btn').addEventListener('click', function(e) {
   e.currentTarget.textContent = (SPEEDS[speedIdx] + '').replace('.', ',') + '×';
 });
 document.getElementById('restart-btn').addEventListener('click', function() { player.currentTime = 0; player.play(); });
+/* Học từ: dải thẻ từ của lượt đang nghe (bấm thẻ để hiện nghĩa tiếng Việt) */
+var wordStrip = document.getElementById('word-strip');
+function escHtml(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function renderWords(i) {
+  if (!wordStrip) return;
+  wordStrip.innerHTML = '';
+  if (!document.body.classList.contains('learn-words')) return;
+  var entry = (typeof WORDS !== 'undefined' && WORDS[i]) ? WORDS[i].words : [];
+  entry.forEach(function(wd) {
+    var b = document.createElement('button');
+    b.className = 'word-chip';
+    b.type = 'button';
+    var tag = wd.lh ? '<span class="w-tag">ly hợp</span>' : '';
+    var form = wd.f ? '<span class="w-form">trong câu: ' + escHtml(wd.f) + '</span>' : '';
+    b.innerHTML = '<span class="w-zh">' + escHtml(wd.w) + tag + '</span><span class="w-py">' + escHtml(wd.py) + '</span><span class="w-vi">' + escHtml(wd.vi) + '</span>' + form;
+    b.addEventListener('click', function() { b.classList.toggle('open'); });
+    wordStrip.appendChild(b);
+  });
+}
+var learnBtn = document.getElementById('learn-words-btn');
+function setLearnWords(on) {
+  document.body.classList.toggle('learn-words', on);
+  if (learnBtn) learnBtn.classList.toggle('active', on);
+  try { localStorage.setItem('hsk-learn-words', on ? '1' : '0'); } catch (e) {}
+  if (on) renderWords(currentIdx >= 0 ? currentIdx : 0);
+}
+if (learnBtn) learnBtn.addEventListener('click', function() {
+  setLearnWords(!document.body.classList.contains('learn-words'));
+});
+try { if (localStorage.getItem('hsk-learn-words') === '1') setLearnWords(true); } catch (e) {}
 function tryLockLandscape() {
   try {
     if (screen.orientation && screen.orientation.lock) {
@@ -429,6 +474,7 @@ function showSub(i) {
   if (i < 0) return;
   subZh.innerHTML = SUBTEXT[i].zh;
   subVi.textContent = SUBTEXT[i].vi;
+  renderWords(i);
 }
 function currentSentence(t) {
   for (var k = 0; k < SUBS.length; k++) {
