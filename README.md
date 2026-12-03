@@ -13,12 +13,12 @@ Trang chủ: https://vinhhsk.io.vn/Listening/
 | `01-mua-sam/` | Đi mua sắm — Mua quần áo ở cửa hàng | 19 |
 | `02-ga-tau/` | Ở ga tàu | 18 |
 | `03-nha-hang/` | Ở nhà hàng | 17 |
-| `04-san-bay/` | Ở sân bay (thêm 4 câu thông báo + 5 câu tương tác, 3 giọng) | 27 |
+| `04-san-bay/` | Ở sân bay (bản Anh viết lại, 4 câu thông báo + tương tác, 3 giọng, voice tag) | 25 |
 | `05-benh-vien/` | Ở bệnh viện | 17 |
 | `06-hoi-duong/` | Hỏi đường / Đi taxi | 18 |
 | `07-khach-san/` | Ở khách sạn | 19 |
 
-Bài 01–03, 05–07 dùng file audio 2 giọng ElevenLabs (Yu-Ting + Evan Zhao, 1:10 / 1:09 / 1:06 / 1:07 / 1:12 / 1:19, 8 hình minh hoạ mỗi bài). Bài 04 dùng audio 3 giọng (Yu-Ting + Evan Zhao + Yun phát thanh viên, 2:31, 27 lượt).
+Bài 01–03, 05–07 dùng file audio 2 giọng ElevenLabs (Yu-Ting + Evan Zhao, 1:10 / 1:09 / 1:06 / 1:07 / 1:12 / 1:19, 8 hình minh hoạ mỗi bài). Bài 04 dùng audio 3 giọng (Yu-Ting + Evan Zhao + Yun phát thanh viên, 2:37, 25 lượt, voice tag).
 
 ## Nghe truyện (4 bài)
 
