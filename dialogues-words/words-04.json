@@ -1,0 +1,557 @@
+[
+ {
+  "i": 0,
+  "words": [
+   {
+    "py": "fēi jī",
+    "vi": "máy bay",
+    "w": "飞机"
+   },
+   {
+    "py": "qǐ fēi",
+    "vi": "cất cánh",
+    "w": "起飞"
+   },
+   {
+    "py": "jī chǎng",
+    "vi": "sân bay",
+    "w": "机场"
+   }
+  ]
+ },
+ {
+  "i": 1,
+  "words": [
+   {
+    "py": "dǎ dī",
+    "vi": "bắt taxi",
+    "w": "打的"
+   },
+   {
+    "py": "lù shàng",
+    "vi": "trên đường",
+    "w": "路上"
+   },
+   {
+    "py": "dǔ",
+    "vi": "tắc (đường)",
+    "w": "堵"
+   }
+  ]
+ },
+ {
+  "i": 2,
+  "words": [
+   {
+    "py": "xíng lǐ",
+    "vi": "hành lý",
+    "w": "行李"
+   },
+   {
+    "py": "duō",
+    "vi": "nhiều",
+    "w": "多"
+   },
+   {
+    "py": "zhòng",
+    "vi": "nặng",
+    "w": "重"
+   }
+  ]
+ },
+ {
+  "i": 3,
+  "words": [
+   {
+    "py": "bù duō",
+    "vi": "không nhiều",
+    "w": "不多"
+   },
+   {
+    "py": "shū bāo",
+    "vi": "cặp sách",
+    "w": "书包"
+   },
+   {
+    "py": "nǐ de",
+    "vi": "của bạn",
+    "w": "你的"
+   }
+  ]
+ },
+ {
+  "i": 4,
+  "words": [
+   {
+    "py": "xiāng zi",
+    "vi": "vali",
+    "w": "箱子"
+   },
+   {
+    "py": "lǐ miàn",
+    "vi": "bên trong",
+    "w": "里面"
+   },
+   {
+    "py": "yī fú",
+    "vi": "quần áo",
+    "w": "衣服"
+   }
+  ]
+ },
+ {
+  "i": 5,
+  "words": [
+   {
+    "py": "bàn",
+    "vi": "làm (thủ tục)",
+    "w": "办"
+   },
+   {
+    "py": "dēng jī shǒu xù",
+    "vi": "thủ tục lên máy bay",
+    "w": "登机手续"
+   },
+   {
+    "py": "ān jiǎn",
+    "vi": "kiểm tra an ninh",
+    "w": "安检"
+   }
+  ]
+ },
+ {
+  "i": 6,
+  "words": [
+   {
+    "py": "bāng",
+    "vi": "giúp",
+    "w": "帮"
+   },
+   {
+    "py": "ná",
+    "vi": "cầm, xách",
+    "w": "拿"
+   },
+   {
+    "py": "hǎo ma",
+    "vi": "được không",
+    "w": "好吗"
+   }
+  ]
+ },
+ {
+  "i": 7,
+  "words": [
+   {
+    "py": "méi wèn tí",
+    "vi": "không vấn đề gì",
+    "w": "没问题"
+   },
+   {
+    "py": "bāng",
+    "vi": "giúp",
+    "w": "帮"
+   },
+   {
+    "py": "xiāng zi",
+    "vi": "vali",
+    "w": "箱子"
+   }
+  ]
+ },
+ {
+  "i": 8,
+  "words": [
+   {
+    "py": "xiè xiè",
+    "vi": "cảm ơn",
+    "w": "谢谢"
+   },
+   {
+    "py": "dōng xī",
+    "vi": "đồ đạc",
+    "w": "东西"
+   },
+   {
+    "py": "shāng diàn",
+    "vi": "cửa hàng",
+    "w": "商店"
+   }
+  ]
+ },
+ {
+  "i": 9,
+  "words": [
+   {
+    "py": "liǎng píng",
+    "vi": "hai chai",
+    "w": "两瓶"
+   },
+   {
+    "py": "hē shuǐ",
+    "vi": "uống nước",
+    "w": "喝水"
+   },
+   {
+    "py": "shū fú",
+    "vi": "thoải mái",
+    "w": "舒服"
+   }
+  ]
+ },
+ {
+  "i": 10,
+  "words": [
+   {
+    "py": "shǒu jī",
+    "vi": "điện thoại",
+    "w": "手机"
+   },
+   {
+    "py": "guān diào",
+    "vi": "tắt",
+    "w": "关掉"
+   },
+   {
+    "py": "kàn shū",
+    "vi": "đọc sách",
+    "w": "看书"
+   }
+  ]
+ },
+ {
+  "i": 11,
+  "words": [
+   {
+    "py": "shàng hǎi",
+    "vi": "Thượng Hải",
+    "w": "上海"
+   },
+   {
+    "py": "bīn guǎn",
+    "vi": "khách sạn",
+    "w": "宾馆"
+   },
+   {
+    "py": "xiū xī",
+    "vi": "nghỉ ngơi",
+    "w": "休息"
+   }
+  ]
+ },
+ {
+  "i": 12,
+  "words": [
+   {
+    "py": "dēng jī kǒu",
+    "vi": "cửa lên máy bay",
+    "w": "登机口"
+   },
+   {
+    "py": "fēi wǎng",
+    "vi": "bay tới",
+    "w": "飞往"
+   },
+   {
+    "py": "jǐ hào",
+    "vi": "số mấy",
+    "w": "几号"
+   }
+  ]
+ },
+ {
+  "i": 13,
+  "words": [
+   {
+    "py": "wǔ hào",
+    "vi": "số 5",
+    "w": "五号"
+   },
+   {
+    "py": "shí diǎn bàn",
+    "vi": "mười giờ rưỡi",
+    "w": "十点半"
+   },
+   {
+    "py": "dēng jī",
+    "vi": "lên máy bay",
+    "w": "登机"
+   }
+  ]
+ },
+ {
+  "i": 14,
+  "words": [
+   {
+    "w": "旅客",
+    "py": "lǚ kè",
+    "vi": "hành khách"
+   },
+   {
+    "w": "随身物品",
+    "py": "suí shēn wù pǐn",
+    "vi": "đồ dùng mang theo người"
+   },
+   {
+    "w": "登机牌",
+    "py": "dēng jī pái",
+    "vi": "thẻ lên máy bay"
+   },
+   {
+    "w": "旅途愉快",
+    "py": "lǚ tú yú kuài",
+    "vi": "chúc chuyến đi vui vẻ"
+   }
+  ]
+ },
+ {
+  "i": 15,
+  "words": [
+   {
+    "w": "听",
+    "py": "tīng",
+    "vi": "nghe"
+   },
+   {
+    "w": "开始",
+    "py": "kāi shǐ",
+    "vi": "bắt đầu"
+   },
+   {
+    "w": "登机口",
+    "py": "dēng jī kǒu",
+    "vi": "cửa lên máy bay"
+   }
+  ]
+ },
+ {
+  "i": 16,
+  "words": [
+   {
+    "py": "mǎi hǎo",
+    "vi": "mua xong",
+    "w": "买好"
+   },
+   {
+    "py": "xiàn zài",
+    "vi": "bây giờ",
+    "w": "现在"
+   },
+   {
+    "py": "zhǎo",
+    "vi": "tìm",
+    "w": "找"
+   }
+  ]
+ },
+ {
+  "i": 17,
+  "words": [
+   {
+    "py": "hěn dà",
+    "vi": "rất lớn",
+    "w": "很大"
+   },
+   {
+    "py": "zǒu cuò",
+    "vi": "đi nhầm",
+    "w": "走错"
+   },
+   {
+    "py": "gēn",
+    "vi": "theo",
+    "w": "跟"
+   }
+  ]
+ },
+ {
+  "i": 18,
+  "words": [
+   {
+    "py": "duǎn xìn",
+    "vi": "tin nhắn",
+    "w": "短信"
+   },
+   {
+    "py": "gào su",
+    "vi": "nói cho biết",
+    "w": "告诉"
+   },
+   {
+    "py": "jiā lǐ",
+    "vi": "ở nhà, gia đình",
+    "w": "家里"
+   }
+  ]
+ },
+ {
+  "i": 19,
+  "words": [
+   {
+    "py": "dào shí",
+    "vi": "đến lúc đó",
+    "w": "到时"
+   },
+   {
+    "py": "zhǔn bèi",
+    "vi": "chuẩn bị",
+    "w": "准备"
+   },
+   {
+    "py": "kuài",
+    "vi": "nhanh",
+    "w": "快"
+   }
+  ]
+ },
+ {
+  "i": 20,
+  "words": [
+   {
+    "w": "欢迎",
+    "py": "huān yíng",
+    "vi": "chào mừng"
+   },
+   {
+    "w": "安全带",
+    "py": "ān quán dài",
+    "vi": "dây an toàn"
+   },
+   {
+    "w": "座椅靠背",
+    "py": "zuò yǐ kào bèi",
+    "vi": "lưng ghế"
+   },
+   {
+    "w": "小桌板",
+    "py": "xiǎo zhuō bǎn",
+    "vi": "bàn nhỏ (trên máy bay)"
+   }
+  ]
+ },
+ {
+  "i": 21,
+  "words": [
+   {
+    "w": "座位",
+    "py": "zuò wèi",
+    "vi": "chỗ ngồi"
+   },
+   {
+    "w": "舒服",
+    "py": "shū fú",
+    "vi": "thoải mái"
+   },
+   {
+    "w": "先",
+    "py": "xiān",
+    "vi": "trước"
+   }
+  ]
+ },
+ {
+  "i": 22,
+  "words": [
+   {
+    "w": "系好",
+    "py": "xì hǎo",
+    "vi": "thắt chặt (dây an toàn)"
+   },
+   {
+    "w": "遮光板",
+    "py": "zhē guāng bǎn",
+    "vi": "tấm che nắng (cửa sổ)"
+   },
+   {
+    "w": "确认",
+    "py": "què rèn",
+    "vi": "xác nhận"
+   },
+   {
+    "w": "关闭",
+    "py": "guān bì",
+    "vi": "đóng, tắt"
+   }
+  ]
+ },
+ {
+  "i": 23,
+  "words": [
+   {
+    "w": "紧张",
+    "py": "jǐn zhāng",
+    "vi": "căng thẳng, lo lắng"
+   },
+   {
+    "w": "有点",
+    "py": "yǒu diǎn",
+    "vi": "hơi, một chút"
+   },
+   {
+    "w": "起飞",
+    "py": "qǐ fēi",
+    "vi": "cất cánh"
+   }
+  ]
+ },
+ {
+  "i": 24,
+  "words": [
+   {
+    "w": "不要",
+    "py": "bú yào",
+    "vi": "đừng"
+   },
+   {
+    "w": "很快",
+    "py": "hěn kuài",
+    "vi": "rất nhanh"
+   },
+   {
+    "w": "就好了",
+    "py": "jiù hǎo le",
+    "vi": "là ổn thôi"
+   }
+  ]
+ },
+ {
+  "i": 25,
+  "words": [
+   {
+    "w": "降落",
+    "py": "jiàng luò",
+    "vi": "hạ cánh"
+   },
+   {
+    "w": "地面温度",
+    "py": "dì miàn wēn dù",
+    "vi": "nhiệt độ mặt đất"
+   },
+   {
+    "w": "二十五",
+    "py": "èr shí wǔ",
+    "vi": "hai mươi lăm"
+   },
+   {
+    "w": "度",
+    "py": "dù",
+    "vi": "độ (nhiệt độ)"
+   }
+  ]
+ },
+ {
+  "i": 26,
+  "words": [
+   {
+    "w": "降落",
+    "py": "jiàng luò",
+    "vi": "hạ cánh"
+   },
+   {
+    "w": "到了",
+    "py": "dào le",
+    "vi": "đã đến"
+   }
+  ]
+ }
+]
