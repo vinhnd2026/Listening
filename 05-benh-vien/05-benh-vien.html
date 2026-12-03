@@ -82,6 +82,18 @@ body.hide-trans .story-trans { display: none; }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .pill { background: #f2f2f2; border: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #0f0f0f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .pill:hover { background: #e5e5e5; }
+.pill.active { background: #dbeafe; color: #1d4ed8; }
+/* Dải thẻ từ (chế độ Học từ): 1 hàng cuộn ngang, cao cố định để không đẩy nội dung bên dưới */
+#word-strip { display: none; margin-top: 10px; gap: 8px; overflow-x: auto; overflow-y: hidden; height: 92px; padding: 2px; align-items: flex-start; scrollbar-width: thin; }
+body.learn-words #word-strip { display: flex; }
+.word-chip { flex: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; min-width: 88px; font-family: inherit; }
+.word-chip .w-zh { font-size: 17px; font-weight: 700; color: #0f0f0f; display: block; }
+.word-chip .w-py { font-size: 12px; color: #64748b; display: block; }
+.word-chip .w-vi { display: none; font-size: 13px; color: #166534; margin-top: 2px; }
+.word-chip .w-form { display: none; font-size: 12px; color: #64748b; margin-top: 2px; }
+.word-chip.open { background: #f0fdf4; border-color: #86efac; }
+.word-chip.open .w-vi, .word-chip.open .w-form { display: block; }
+.word-chip .w-tag { font-size: 10px; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; font-weight: 600; }
 
 .desc-box { background: #f2f2f2; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
 .desc-box .desc-meta { font-weight: 600; margin-bottom: 6px; }
@@ -155,6 +167,7 @@ body.hide-trans .story-trans { display: none; }
     </div>
   </div>
   <div id="sub-slot"></div>
+  <div id="word-strip"></div>
 
   <h1 class="video-title">HSK 3 — Hội thoại 5 · Ở bệnh viện</h1>
   <p class="meta-line">17 lượt thoại · 1:07 · MP3 · 1,0 MB · Tiểu Hồng &amp; Tiểu Minh</p>
@@ -171,6 +184,7 @@ body.hide-trans .story-trans { display: none; }
     <button class="pill" id="share-btn">↗ Chia sẻ</button>
     <a class="pill" href="05-benh-vien.mp3" download>⬇ Tải xuống</a>
     <button class="pill" id="restart-btn">↺ Nghe lại từ đầu</button>
+    <button class="pill" id="learn-words-btn" title="Hiện thẻ từ của lượt đang nghe">📖 Học từ</button>
   </div>
 
   <div class="desc-box" id="desc-box">
@@ -188,6 +202,7 @@ body.hide-trans .story-trans { display: none; }
 <script>
 var player = document.getElementById('player');
 var SUBS = [[0.0, 3.92], [4.18, 10.86], [10.86, 15.42], [15.42, 18.66], [18.9, 22.48], [22.48, 27.06], [27.06, 29.62], [29.62, 36.4], [36.4, 39.68], [39.68, 41.7], [42.08, 45.26], [45.26, 48.46], [48.46, 50.44], [50.78, 54.7], [54.7, 57.98], [57.98, 62.0], [62.28, 66.66]];
+var WORDS = [{"i":0,"words":[{"py":"zěn me","vi":"sao, thế nào","w":"怎么"},{"py":"liǎn","vi":"mặt","w":"脸"},{"py":"fā shāo","vi":"sốt","w":"发烧"}]},{"i":1,"words":[{"py":"tóu téng","vi":"đau đầu","w":"头疼"},{"py":"liáng","vi":"đo","w":"量"},{"py":"tǐ wēn","vi":"nhiệt độ cơ thể","w":"体温"}]},{"i":2,"words":[{"py":"hài pà","vi":"sợ","w":"害怕"},{"py":"péi","vi":"đi cùng","w":"陪"},{"lh":true,"py":"kàn bìng","vi":"khám bệnh","w":"看病"}]},{"i":3,"words":[{"py":"yī yuàn","vi":"bệnh viện","w":"医院"},{"py":"lí","vi":"cách","w":"离"},{"py":"yuǎn","vi":"xa","w":"远"}]},{"i":4,"words":[{"py":"xī biān","vi":"phía tây","w":"西边"},{"py":"lù shàng","vi":"trên đường","w":"路上"},{"py":"bù dǔ","vi":"không tắc","w":"不堵"}]},{"i":5,"words":[{"py":"yī shēng","vi":"bác sĩ","w":"医生"},{"py":"gǎn mào","vi":"cảm","w":"感冒"},{"py":"lā dù zi","vi":"tiêu chảy","w":"拉肚子"}]},{"i":6,"words":[{"py":"kāi yào","vi":"kê thuốc","w":"开药"},{"py":"dǎ zhēn","vi":"tiêm","w":"打针"},{"py":"gěi","vi":"cho","w":"给"}]},{"i":7,"words":[{"py":"chī yào","vi":"uống thuốc","w":"吃药"},{"py":"dàn gāo","vi":"bánh ngọt","w":"蛋糕"},{"py":"niú nǎi","vi":"sữa","w":"牛奶"},{"py":"xiū xī","vi":"nghỉ ngơi","w":"休息"}]},{"i":8,"words":[{"py":"wèi kǒu","vi":"cảm giác ngon miệng","w":"胃口"},{"py":"rè shuǐ","vi":"nước nóng","w":"热水"},{"py":"xiān","vi":"trước","w":"先"}]},{"i":9,"words":[{"py":"xiè xiè","vi":"cảm ơn","w":"谢谢"},{"py":"péi","vi":"đi cùng","w":"陪"},{"py":"lái","vi":"đến","w":"来"}]},{"i":10,"words":[{"py":"bù néng","vi":"không thể","w":"不能"},{"lh":true,"py":"shàng kè","vi":"đi học","w":"上课"},{"py":"děi","vi":"phải","w":"得"}]},{"i":11,"words":[{"py":"shēn tǐ","vi":"cơ thể","w":"身体"},{"py":"hǎo le","vi":"khỏe lại","w":"好了"},{"py":"zài","vi":"lại","w":"再"}]},{"i":12,"words":[{"py":"míng tiān","vi":"ngày mai","w":"明天"},{"py":"kàn","vi":"thăm","w":"看"},{"py":"wǒ","vi":"tôi","w":"我"}]},{"i":13,"words":[{"py":"duì","vi":"đối với","w":"对"},{"py":"shēn tǐ","vi":"cơ thể","w":"身体"},{"py":"shuǐ guǒ","vi":"hoa quả","w":"水果"}]},{"i":14,"words":[{"py":"tóng xué","vi":"bạn học","w":"同学"},{"py":"hù xiāng","vi":"lẫn nhau","w":"互相"},{"py":"bāng zhù","vi":"giúp đỡ","w":"帮助"}]},{"i":15,"words":[{"py":"bù shū fú","vi":"không khỏe","w":"不舒服"},{"py":"péi","vi":"đi cùng","w":"陪"},{"py":"hǎo ma","vi":"được không","w":"好吗"}]},{"i":16,"words":[{"py":"duō hē","vi":"uống nhiều","w":"多喝"},{"py":"hěn kuài","vi":"rất nhanh","w":"很快"},{"py":"huì","vi":"sẽ","w":"会"},{"py":"hǎo de","vi":"khỏi","w":"好的"}]}];
 var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>你<rt>nǐ</rt></ruby><ruby>怎<rt>zěn</rt></ruby><ruby>么<rt>me</rt></ruby><ruby>了<rt>le</rt></ruby>？<ruby>你<rt>nǐ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>脸<rt>liǎn</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>红<rt>hóng</rt></ruby>，<ruby>是<rt>shì</rt></ruby><ruby>不<rt>bú</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>发<rt>fā</rt></ruby><ruby>烧<rt>shāo</rt></ruby><ruby>了<rt>le</rt></ruby>？", "vi": "Tiểu Hồng, cậu sao vậy? Mặt cậu rất đỏ, có phải bị sốt không?"}, {"zh": "<ruby>是<rt>shì</rt></ruby><ruby>啊<rt>a</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>觉<rt>jué</rt></ruby><ruby>得<rt>de</rt></ruby><ruby>头<rt>tóu</rt></ruby><ruby>疼<rt>téng</rt></ruby>，<ruby>刚<rt>gāng</rt></ruby><ruby>才<rt>cái</rt></ruby><ruby>量<rt>liáng</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>下<rt>xià</rt></ruby>，<ruby>体<rt>tǐ</rt></ruby><ruby>温<rt>wēn</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>九<rt>jiǔ</rt></ruby><ruby>度<rt>dù</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>感<rt>gǎn</rt></ruby><ruby>冒<rt>mào</rt></ruby><ruby>了<rt>le</rt></ruby>。", "vi": "Đúng vậy, mình thấy đau đầu, vừa đo thử, nhiệt độ ba mươi chín độ. Mình có thể bị cảm rồi."}, {"zh": "<ruby>你<rt>nǐ</rt></ruby><ruby>不<rt>bú</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>害<rt>hài</rt></ruby><ruby>怕<rt>pà</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>陪<rt>péi</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>医<rt>yī</rt></ruby><ruby>院<rt>yuàn</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>病<rt>bìng</rt></ruby>，<ruby>医<rt>yī</rt></ruby><ruby>生<rt>shēng</rt></ruby><ruby>会<rt>huì</rt></ruby><ruby>给<rt>gěi</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>开<rt>kāi</rt></ruby><ruby>药<rt>yào</rt></ruby><ruby>的<rt>de</rt></ruby>。", "vi": "Cậu đừng sợ, mình đi bệnh viện khám bệnh cùng cậu, bác sĩ sẽ kê thuốc cho cậu."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>医<rt>yī</rt></ruby><ruby>院<rt>yuàn</rt></ruby><ruby>吧<rt>ba</rt></ruby>。<ruby>医<rt>yī</rt></ruby><ruby>院<rt>yuàn</rt></ruby><ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>远<rt>yuǎn</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Được, chúng ta đi bệnh viện nhé. Bệnh viện cách đây xa không?"}, {"zh": "<ruby>不<rt>bù</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>，<ruby>医<rt>yī</rt></ruby><ruby>院<rt>yuàn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>西<rt>xī</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>，<ruby>路<rt>lù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>堵<rt>dǔ</rt></ruby>。", "vi": "Không xa, bệnh viện ở phía tây, chúng ta đi bộ nhé, đường không tắc."}, {"zh": "<ruby>医<rt>yī</rt></ruby><ruby>生<rt>shēng</rt></ruby><ruby>刚<rt>gāng</rt></ruby><ruby>才<rt>cái</rt></ruby><ruby>说<rt>shuō</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>感<rt>gǎn</rt></ruby><ruby>冒<rt>mào</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>不<rt>bú</rt></ruby><ruby>但<rt>dàn</rt></ruby><ruby>头<rt>tóu</rt></ruby><ruby>疼<rt>téng</rt></ruby>，<ruby>还<rt>hái</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>肚<rt>dù</rt></ruby><ruby>子<rt>zi</rt></ruby>。", "vi": "Bác sĩ vừa nói mình bị cảm, không chỉ đau đầu mà còn hơi bị tiêu chảy."}, {"zh": "<ruby>医<rt>yī</rt></ruby><ruby>生<rt>shēng</rt></ruby><ruby>给<rt>gěi</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>开<rt>kāi</rt></ruby><ruby>药<rt>yào</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>你<rt>nǐ</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>打<rt>dǎ</rt></ruby><ruby>针<rt>zhēn</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Bác sĩ kê thuốc cho cậu chưa? Cậu phải tiêm không?"}, {"zh": "<ruby>医<rt>yī</rt></ruby><ruby>生<rt>shēng</rt></ruby><ruby>说<rt>shuō</rt></ruby><ruby>不<rt>bú</rt></ruby><ruby>用<rt>yòng</rt></ruby><ruby>打<rt>dǎ</rt></ruby><ruby>针<rt>zhēn</rt></ruby>，<ruby>吃<rt>chī</rt></ruby><ruby>药<rt>yào</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>行<rt>xíng</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>还<rt>hái</rt></ruby><ruby>说<rt>shuō</rt></ruby><ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>不<rt>bú</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>吃<rt>chī</rt></ruby><ruby>蛋<rt>dàn</rt></ruby><ruby>糕<rt>gāo</rt></ruby>，<ruby>也<rt>yě</rt></ruby><ruby>不<rt>bú</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>喝<rt>hē</rt></ruby><ruby>牛<rt>niú</rt></ruby><ruby>奶<rt>nǎi</rt></ruby>，<ruby>要<rt>yào</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>休<rt>xiū</rt></ruby><ruby>息<rt>xī</rt></ruby>。", "vi": "Bác sĩ nói không cần tiêm, uống thuốc là được, còn nói hôm nay đừng ăn bánh kem, cũng đừng uống sữa, phải nghỉ ngơi nhiều."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>胃<rt>wèi</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>好<rt>hǎo</rt></ruby>，<ruby>先<rt>xiān</rt></ruby><ruby>喝<rt>hē</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>热<rt>rè</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Được. Khẩu vị của cậu không tốt, uống một ít nước nóng trước đi."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>谢<rt>xiè</rt></ruby><ruby>谢<rt>xiè</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>陪<rt>péi</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>医<rt>yī</rt></ruby><ruby>院<rt>yuàn</rt></ruby>。", "vi": "Được. Cảm ơn cậu đã đi bệnh viện cùng mình."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>课<rt>kè</rt></ruby><ruby>了<rt>le</rt></ruby>，<ruby>得<rt>děi</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>家<rt>jiā</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>休<rt>xiū</rt></ruby><ruby>息<rt>xī</rt></ruby>。", "vi": "Hôm nay mình không thể đi học, phải ở nhà nghỉ ngơi cho tốt."}, {"zh": "<ruby>对<rt>duì</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>家<rt>jiā</rt></ruby><ruby>休<rt>xiū</rt></ruby><ruby>息<rt>xī</rt></ruby>，<ruby>身<rt>shēn</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>再<rt>zài</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>课<rt>kè</rt></ruby>。", "vi": "Đúng. Cậu ở nhà nghỉ ngơi, khỏe rồi hãy đi học."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Được. Ngày mai cậu đến thăm mình không?"}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>你<rt>nǐ</rt></ruby>，<ruby>还<rt>huán</rt></ruby><ruby>给<rt>gěi</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby>。<ruby>水<rt>shuǐ</rt></ruby><ruby>果<rt>guǒ</rt></ruby><ruby>对<rt>duì</rt></ruby><ruby>身<rt>shēn</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Được, ngày mai mình đến thăm cậu, còn mua trái cây cho cậu. Trái cây tốt cho sức khỏe."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>同<rt>tóng</rt></ruby><ruby>学<rt>xué</rt></ruby>，<ruby>也<rt>yě</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>朋<rt>péng</rt></ruby><ruby>友<rt>yǒu</rt></ruby>，<ruby>互<rt>hù</rt></ruby><ruby>相<rt>xiāng</rt></ruby><ruby>帮<rt>bāng</rt></ruby><ruby>助<rt>zhù</rt></ruby><ruby>嘛<rt>ma</rt></ruby>。", "vi": "Chúng ta là bạn cùng lớp, cũng là bạn tốt, giúp đỡ lẫn nhau mà."}, {"zh": "<ruby>对<rt>duì</rt></ruby>。<ruby>以<rt>yǐ</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>身<rt>shēn</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>舒<rt>shū</rt></ruby><ruby>服<rt>fú</rt></ruby>，<ruby>你<rt>nǐ</rt></ruby><ruby>还<rt>hái</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>陪<rt>péi</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>医<rt>yī</rt></ruby><ruby>院<rt>yuàn</rt></ruby>，<ruby>好<rt>hǎo</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Đúng. Sau này mình không khỏe, cậu còn phải đi bệnh viện cùng mình, được không?"}, {"zh": "<ruby>好<rt>hǎo</rt></ruby><ruby>啊<rt>a</rt></ruby>，<ruby>没<rt>méi</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>题<rt>tí</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>喝<rt>hē</rt></ruby><ruby>热<rt>rè</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>，<ruby>多<rt>duō</rt></ruby><ruby>休<rt>xiū</rt></ruby><ruby>息<rt>xī</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>快<rt>kuài</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>会<rt>huì</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>的<rt>de</rt></ruby>。", "vi": "Được, không vấn đề. Cậu phải uống nhiều nước nóng, nghỉ ngơi nhiều, rất nhanh sẽ khỏe."}];
 var playerBox = document.getElementById('player-box');
 var subBar = document.getElementById('subtitle');
@@ -357,6 +372,36 @@ document.getElementById('speed-btn').addEventListener('click', function(e) {
   e.currentTarget.textContent = (SPEEDS[speedIdx] + '').replace('.', ',') + '×';
 });
 document.getElementById('restart-btn').addEventListener('click', function() { player.currentTime = 0; player.play(); });
+/* Học từ: dải thẻ từ của lượt đang nghe (bấm thẻ để hiện nghĩa tiếng Việt) */
+var wordStrip = document.getElementById('word-strip');
+function escHtml(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function renderWords(i) {
+  if (!wordStrip) return;
+  wordStrip.innerHTML = '';
+  if (!document.body.classList.contains('learn-words')) return;
+  var entry = (typeof WORDS !== 'undefined' && WORDS[i]) ? WORDS[i].words : [];
+  entry.forEach(function(wd) {
+    var b = document.createElement('button');
+    b.className = 'word-chip';
+    b.type = 'button';
+    var tag = wd.lh ? '<span class="w-tag">ly hợp</span>' : '';
+    var form = wd.f ? '<span class="w-form">trong câu: ' + escHtml(wd.f) + '</span>' : '';
+    b.innerHTML = '<span class="w-zh">' + escHtml(wd.w) + tag + '</span><span class="w-py">' + escHtml(wd.py) + '</span><span class="w-vi">' + escHtml(wd.vi) + '</span>' + form;
+    b.addEventListener('click', function() { b.classList.toggle('open'); });
+    wordStrip.appendChild(b);
+  });
+}
+var learnBtn = document.getElementById('learn-words-btn');
+function setLearnWords(on) {
+  document.body.classList.toggle('learn-words', on);
+  if (learnBtn) learnBtn.classList.toggle('active', on);
+  try { localStorage.setItem('hsk-learn-words', on ? '1' : '0'); } catch (e) {}
+  if (on) renderWords(currentIdx >= 0 ? currentIdx : 0);
+}
+if (learnBtn) learnBtn.addEventListener('click', function() {
+  setLearnWords(!document.body.classList.contains('learn-words'));
+});
+try { if (localStorage.getItem('hsk-learn-words') === '1') setLearnWords(true); } catch (e) {}
 function tryLockLandscape() {
   try {
     if (screen.orientation && screen.orientation.lock) {
@@ -429,6 +474,7 @@ function showSub(i) {
   if (i < 0) return;
   subZh.innerHTML = SUBTEXT[i].zh;
   subVi.textContent = SUBTEXT[i].vi;
+  renderWords(i);
 }
 function currentSentence(t) {
   for (var k = 0; k < SUBS.length; k++) {
