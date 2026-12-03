@@ -82,6 +82,18 @@ body.hide-trans .story-trans { display: none; }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .pill { background: #f2f2f2; border: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #0f0f0f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .pill:hover { background: #e5e5e5; }
+.pill.active { background: #dbeafe; color: #1d4ed8; }
+/* Dải thẻ từ (chế độ Học từ): 1 hàng cuộn ngang, cao cố định để không đẩy nội dung bên dưới */
+#word-strip { display: none; margin-top: 10px; gap: 8px; overflow-x: auto; overflow-y: hidden; height: 92px; padding: 2px; align-items: flex-start; scrollbar-width: thin; }
+body.learn-words #word-strip { display: flex; }
+.word-chip { flex: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; min-width: 88px; font-family: inherit; }
+.word-chip .w-zh { font-size: 17px; font-weight: 700; color: #0f0f0f; display: block; }
+.word-chip .w-py { font-size: 12px; color: #64748b; display: block; }
+.word-chip .w-vi { display: none; font-size: 13px; color: #166534; margin-top: 2px; }
+.word-chip .w-form { display: none; font-size: 12px; color: #64748b; margin-top: 2px; }
+.word-chip.open { background: #f0fdf4; border-color: #86efac; }
+.word-chip.open .w-vi, .word-chip.open .w-form { display: block; }
+.word-chip .w-tag { font-size: 10px; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; font-weight: 600; }
 
 .desc-box { background: #f2f2f2; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
 .desc-box .desc-meta { font-weight: 600; margin-bottom: 6px; }
@@ -155,6 +167,7 @@ body.hide-trans .story-trans { display: none; }
     </div>
   </div>
   <div id="sub-slot"></div>
+  <div id="word-strip"></div>
 
   <h1 class="video-title">HSK 3 — Hội thoại 6 · Hỏi đường, đi taxi</h1>
   <p class="meta-line">18 lượt thoại · 1:12 · MP3 · 1,1 MB · Tiểu Hồng &amp; Tiểu Minh</p>
@@ -171,6 +184,7 @@ body.hide-trans .story-trans { display: none; }
     <button class="pill" id="share-btn">↗ Chia sẻ</button>
     <a class="pill" href="06-hoi-duong.mp3" download>⬇ Tải xuống</a>
     <button class="pill" id="restart-btn">↺ Nghe lại từ đầu</button>
+    <button class="pill" id="learn-words-btn" title="Hiện thẻ từ của lượt đang nghe">📖 Học từ</button>
   </div>
 
   <div class="desc-box" id="desc-box">
@@ -188,6 +202,7 @@ body.hide-trans .story-trans { display: none; }
 <script>
 var player = document.getElementById('player');
 var SUBS = [[0.0, 3.86], [3.86, 8.12], [8.12, 11.72], [12.16, 15.44], [15.44, 18.86], [18.86, 24.78], [24.78, 29.04], [29.04, 32.24], [32.24, 35.68], [35.68, 39.4], [39.4, 44.2], [44.2, 47.6], [47.6, 50.58], [50.58, 54.54], [54.54, 57.92], [57.92, 63.02], [63.02, 68.08], [68.08, 72.16]];
+var WORDS = [{"i":0,"words":[{"py":"bù zhī dào","vi":"không biết","w":"不知道"},{"py":"xué xiào","vi":"trường học","w":"学校"},{"py":"nǎ biān","vi":"phía nào","w":"哪边"}]},{"i":1,"words":[{"py":"wǎng","vi":"hướng về","w":"往"},{"py":"běi biān","vi":"phía bắc","w":"北边"},{"py":"bù yuǎn","vi":"không xa","w":"不远"}]},{"i":2,"words":[{"py":"xī biān","vi":"phía tây","w":"西边"},{"py":"shāng diàn","vi":"cửa hàng","w":"商店"},{"py":"duì ma","vi":"đúng không","w":"对吗"}]},{"i":3,"words":[{"py":"liǎng tiáo","vi":"hai (con đường)","w":"两条"},{"py":"lù","vi":"đường","w":"路"},{"py":"hěn hǎo zhǎo","vi":"rất dễ tìm","w":"很好找"}]},{"i":4,"words":[{"py":"dǎ dī","vi":"bắt taxi","w":"打的"},{"py":"dǔ","vi":"tắc (đường)","w":"堵"},{"py":"kě shì","vi":"nhưng","w":"可是"}]},{"i":5,"words":[{"py":"zǒu lù","vi":"đi bộ","w":"走路"},{"py":"duàn liàn","vi":"tập thể dục","w":"锻炼"},{"py":"shēn tǐ","vi":"cơ thể","w":"身体"}]},{"i":6,"words":[{"py":"shū bāo","vi":"cặp sách","w":"书包"},{"py":"lèi","vi":"mệt","w":"累"},{"py":"yǒu diǎn ér","vi":"hơi","w":"有点儿"}]},{"i":7,"words":[{"py":"méi guān xì","vi":"không sao","w":"没关系"},{"py":"bāng","vi":"giúp","w":"帮"},{"py":"yì qǐ","vi":"cùng nhau","w":"一起"}]},{"i":8,"words":[{"py":"zhēn hǎo","vi":"thật tốt","w":"真好"},{"py":"duō cháng shí jiān","vi":"bao lâu","w":"多长时间"},{"py":"zǒu","vi":"đi","w":"走"}]},{"i":9,"words":[{"py":"èr shí fēn zhōng","vi":"hai mươi phút","w":"二十分钟"},{"py":"dào le","vi":"đến rồi","w":"到了"},{"py":"qián miàn","vi":"phía trước","w":"前面"}]},{"i":10,"words":[{"py":"kàn dào","vi":"nhìn thấy","w":"看到"},{"py":"gào su","vi":"nói cho biết","w":"告诉"},{"py":"zěn me zǒu","vi":"đi thế nào","w":"怎么走"}]},{"i":11,"words":[{"py":"bú kè qì","vi":"không có gì","w":"不客气"},{"py":"yǐ hòu","vi":"sau này","w":"以后"},{"py":"yì qǐ","vi":"cùng nhau","w":"一起"}]},{"i":12,"words":[{"py":"qián miàn","vi":"phía trước","w":"前面"},{"py":"mǎi shuǐ","vi":"mua nước","w":"买水"},{"py":"yī jiā","vi":"một (cửa hàng)","w":"一家"}]},{"i":13,"words":[{"py":"dōng xī","vi":"đồ đạc","w":"东西"},{"py":"pián yi","vi":"rẻ","w":"便宜"},{"py":"dà","vi":"to, lớn","w":"大"}]},{"i":14,"words":[{"py":"xiān","vi":"trước","w":"先"},{"py":"shāng diàn","vi":"cửa hàng","w":"商店"},{"py":"rán hòu","vi":"sau đó","w":"然后"}]},{"i":15,"words":[{"py":"yī biān","vi":"vừa… vừa…","w":"一边"},{"lh":true,"py":"liáo tiān","vi":"trò chuyện","w":"聊天"},{"py":"zǒu lù","vi":"đi bộ","w":"走路"}]},{"i":16,"words":[{"py":"jiào shì","vi":"phòng học","w":"教室"},{"py":"lǎo shī","vi":"thầy/cô giáo","w":"老师"},{"py":"jiè shào","vi":"giới thiệu","w":"介绍"}]},{"i":17,"words":[{"py":"tīng shuō","vi":"nghe nói","w":"听说"},{"py":"xīn tóng xué","vi":"bạn học mới","w":"新同学"},{"py":"lā èr hú","vi":"kéo nhị hồ","w":"拉二胡"},{"py":"tán gāng qín","vi":"chơi piano","w":"弹钢琴"}]}];
 var SUBTEXT = [{"zh": "<ruby>小<rt>xiǎo</rt></ruby><ruby>明<rt>míng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>知<rt>zhī</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>哪<rt>nǎ</rt></ruby><ruby>边<rt>biān</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>知<rt>zhī</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Tiểu Minh, mình không biết trường học ở phía nào. Cậu biết không?"}, {"zh": "<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby>，<ruby>离<rt>lí</rt></ruby><ruby>这<rt>zhè</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>远<rt>yuǎn</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>往<rt>wǎng</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>。", "vi": "Trường học ở phía bắc, cách đây không xa. Cậu đi về phía bắc là đến trường."}, {"zh": "<ruby>西<rt>xī</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby>，<ruby>北<rt>běi</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>，<ruby>对<rt>duì</rt></ruby><ruby>吗<rt>ma</rt></ruby>？", "vi": "Phía tây là cửa hàng, phía bắc là trường học, đúng không?"}, {"zh": "<ruby>对<rt>duì</rt></ruby>。<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>两<rt>liǎng</rt></ruby><ruby>条<rt>tiáo</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>上<rt>shàng</rt></ruby>，<ruby>很<rt>hěn</rt></ruby><ruby>好<rt>hǎo</rt></ruby><ruby>找<rt>zhǎo</rt></ruby>。", "vi": "Đúng. Trường học ở bên cạnh hai con đường, rất dễ tìm."}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>打<rt>dǎ</rt></ruby><ruby>的<rt>dī</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>，<ruby>可<rt>kě</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>堵<rt>dǔ</rt></ruby>。", "vi": "Mình muốn bắt taxi đi trường, nhưng đường rất tắc."}, {"zh": "<ruby>路<rt>lù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>堵<rt>dǔ</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>还<rt>hái</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>吧<rt>ba</rt></ruby>，<ruby>走<rt>zǒu</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>还<rt>hái</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>锻<rt>duàn</rt></ruby><ruby>炼<rt>liàn</rt></ruby><ruby>身<rt>shēn</rt></ruby><ruby>体<rt>tǐ</rt></ruby>，<ruby>对<rt>duì</rt></ruby><ruby>身<rt>shēn</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。", "vi": "Đường rất tắc, chúng ta vẫn nên đi bộ, đi bộ còn có thể rèn luyện sức khỏe, tốt cho cơ thể."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>可<rt>kě</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>包<rt>bāo</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>重<rt>zhòng</rt></ruby>，<ruby>走<rt>zǒu</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>儿<rt>ér</rt></ruby><ruby>累<rt>lèi</rt></ruby>。", "vi": "Được. Nhưng cặp của mình rất nặng, đi bộ hơi mệt."}, {"zh": "<ruby>没<rt>méi</rt></ruby><ruby>关<rt>guān</rt></ruby><ruby>系<rt>xì</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>帮<rt>bāng</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>拿<rt>ná</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>包<rt>bāo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Không sao, mình giúp cậu cầm cặp. Chúng ta cùng đi nhé."}, {"zh": "<ruby>谢<rt>xiè</rt></ruby><ruby>谢<rt>xiè</rt></ruby><ruby>你<rt>nǐ</rt></ruby>。<ruby>你<rt>nǐ</rt></ruby><ruby>真<rt>zhēn</rt></ruby><ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>长<rt>cháng</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby>？", "vi": "Cảm ơn cậu. Cậu thật tốt. Chúng ta phải đi bao lâu?"}, {"zh": "<ruby>走<rt>zǒu</rt></ruby><ruby>二<rt>èr</rt></ruby><ruby>十<rt>shí</rt></ruby><ruby>分<rt>fēn</rt></ruby><ruby>钟<rt>zhōng</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>前<rt>qián</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>，<ruby>你<rt>nǐ</rt></ruby><ruby>看<rt>kàn</rt></ruby>！", "vi": "Đi hai mươi phút là đến. Phía trước chính là trường học, cậu xem!"}, {"zh": "<ruby>我<rt>wǒ</rt></ruby><ruby>看<rt>kàn</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby>。<ruby>谢<rt>xiè</rt></ruby><ruby>谢<rt>xiè</rt></ruby><ruby>你<rt>nǐ</rt></ruby><ruby>告<rt>gào</rt></ruby><ruby>诉<rt>sù</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>怎<rt>zěn</rt></ruby><ruby>么<rt>me</rt></ruby><ruby>走<rt>zǒu</rt></ruby>。<ruby>以<rt>yǐ</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>自<rt>zì</rt></ruby><ruby>己<rt>jǐ</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>找<rt>zhǎo</rt></ruby><ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby>。", "vi": "Mình thấy rồi. Cảm ơn cậu đã nói cho mình biết đi thế nào. Sau này tự mình cũng tìm được."}, {"zh": "<ruby>不<rt>bú</rt></ruby><ruby>客<rt>kè</rt></ruby><ruby>气<rt>qì</rt></ruby>。<ruby>以<rt>yǐ</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>吧<rt>ba</rt></ruby>。", "vi": "Đừng khách sáo. Sau này chúng ta cùng đi bộ đến trường nhé."}, {"zh": "<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>家<rt>jiā</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>吗<rt>ma</rt></ruby>？<ruby>我<rt>wǒ</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>。", "vi": "Trước trường học có một cửa hàng không? Mình muốn mua nước."}, {"zh": "<ruby>有<rt>yǒu</rt></ruby>，<ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>家<rt>jiā</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby>，<ruby>东<rt>dōng</rt></ruby><ruby>西<rt>xī</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>便<rt>pián</rt></ruby><ruby>宜<rt>yi</rt></ruby>。", "vi": "Có, trước trường học có một cửa hàng lớn, đồ rất rẻ."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>商<rt>shāng</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>买<rt>mǎi</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>，<ruby>然<rt>rán</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>。", "vi": "Được. Chúng ta đi cửa hàng mua nước trước, rồi đi trường."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>买<rt>mǎi</rt></ruby><ruby>完<rt>wán</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>路<rt>lù</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>，<ruby>路<rt>lù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>走<rt>zǒu</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>边<rt>biān</rt></ruby><ruby>聊<rt>liáo</rt></ruby><ruby>天<rt>tiān</rt></ruby>。", "vi": "Được. Mua nước xong, chúng ta đi bộ đến trường, trên đường có thể vừa đi vừa trò chuyện."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>到<rt>dào</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>先<rt>xiān</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>教<rt>jiào</rt></ruby><ruby>室<rt>shì</rt></ruby>，<ruby>老<rt>lǎo</rt></ruby><ruby>师<rt>shī</rt></ruby><ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>要<rt>yào</rt></ruby><ruby>介<rt>jiè</rt></ruby><ruby>绍<rt>shào</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>位<rt>wèi</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>同<rt>tóng</rt></ruby><ruby>学<rt>xué</rt></ruby>。", "vi": "Được. Đến trường, mình đi phòng học trước, hôm nay thầy giáo sẽ giới thiệu một bạn cùng lớp mới."}, {"zh": "<ruby>好<rt>hǎo</rt></ruby>。<ruby>听<rt>tīng</rt></ruby><ruby>说<rt>shuō</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>同<rt>tóng</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>喜<rt>xǐ</rt></ruby><ruby>欢<rt>huān</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>二<rt>èr</rt></ruby><ruby>胡<rt>hú</rt></ruby>，<ruby>也<rt>yě</rt></ruby><ruby>喜<rt>xǐ</rt></ruby><ruby>欢<rt>huān</rt></ruby><ruby>弹<rt>tán</rt></ruby><ruby>钢<rt>gāng</rt></ruby><ruby>琴<rt>qín</rt></ruby>。", "vi": "Được. Nghe nói bạn cùng lớp mới thích kéo nhị hồ, cũng thích chơi piano."}];
 var playerBox = document.getElementById('player-box');
 var subBar = document.getElementById('subtitle');
@@ -357,6 +372,36 @@ document.getElementById('speed-btn').addEventListener('click', function(e) {
   e.currentTarget.textContent = (SPEEDS[speedIdx] + '').replace('.', ',') + '×';
 });
 document.getElementById('restart-btn').addEventListener('click', function() { player.currentTime = 0; player.play(); });
+/* Học từ: dải thẻ từ của lượt đang nghe (bấm thẻ để hiện nghĩa tiếng Việt) */
+var wordStrip = document.getElementById('word-strip');
+function escHtml(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function renderWords(i) {
+  if (!wordStrip) return;
+  wordStrip.innerHTML = '';
+  if (!document.body.classList.contains('learn-words')) return;
+  var entry = (typeof WORDS !== 'undefined' && WORDS[i]) ? WORDS[i].words : [];
+  entry.forEach(function(wd) {
+    var b = document.createElement('button');
+    b.className = 'word-chip';
+    b.type = 'button';
+    var tag = wd.lh ? '<span class="w-tag">ly hợp</span>' : '';
+    var form = wd.f ? '<span class="w-form">trong câu: ' + escHtml(wd.f) + '</span>' : '';
+    b.innerHTML = '<span class="w-zh">' + escHtml(wd.w) + tag + '</span><span class="w-py">' + escHtml(wd.py) + '</span><span class="w-vi">' + escHtml(wd.vi) + '</span>' + form;
+    b.addEventListener('click', function() { b.classList.toggle('open'); });
+    wordStrip.appendChild(b);
+  });
+}
+var learnBtn = document.getElementById('learn-words-btn');
+function setLearnWords(on) {
+  document.body.classList.toggle('learn-words', on);
+  if (learnBtn) learnBtn.classList.toggle('active', on);
+  try { localStorage.setItem('hsk-learn-words', on ? '1' : '0'); } catch (e) {}
+  if (on) renderWords(currentIdx >= 0 ? currentIdx : 0);
+}
+if (learnBtn) learnBtn.addEventListener('click', function() {
+  setLearnWords(!document.body.classList.contains('learn-words'));
+});
+try { if (localStorage.getItem('hsk-learn-words') === '1') setLearnWords(true); } catch (e) {}
 function tryLockLandscape() {
   try {
     if (screen.orientation && screen.orientation.lock) {
@@ -429,6 +474,7 @@ function showSub(i) {
   if (i < 0) return;
   subZh.innerHTML = SUBTEXT[i].zh;
   subVi.textContent = SUBTEXT[i].vi;
+  renderWords(i);
 }
 function currentSentence(t) {
   for (var k = 0; k < SUBS.length; k++) {
