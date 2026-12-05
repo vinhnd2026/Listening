@@ -46,7 +46,8 @@ body.hide-trans .story-trans { display: none; }
 .progress-fill { height: 100%; width: 0; background: #ff0000; border-radius: 5px; position: relative; }
 .progress-fill::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: #ff0000; }
 .ctrl-row { display: flex; align-items: center; gap: 4px; }
-.ctrl-row.top-row { justify-content: flex-start; margin-bottom: 6px; }
+.ctrl-row.progress-row { align-items: center; gap: 8px; margin-bottom: 4px; }
+.ctrl-row.progress-row .progress { flex: 1; min-width: 0; margin-bottom: 0; }
 .vol-btn { padding: 0 2px; }
 .vol-btn .vol-x { display: none; }
 .vol-btn.muted .vol-waves { display: none; }
@@ -148,11 +149,11 @@ body.learn-words #word-strip { display: flex; }
         <div class="story-trans" id="sub-vi"></div>
       </div>
       <div class="controls">
-        <div class="ctrl-row top-row">
+        <div class="ctrl-row progress-row">
           <button class="ctrl-btn" id="play-btn" aria-label="Phát / tạm dừng"><span class="icon">▶</span></button>
           <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">6:13</span></span></span>
+          <div class="progress" id="progress"><div class="progress-fill" id="progress-fill"></div></div>
         </div>
-        <div class="progress" id="progress"><div class="progress-fill" id="progress-fill"></div></div>
         <div class="ctrl-row">
           <button class="ctrl-btn vol-btn" id="vol-btn" aria-label="Tắt/bật tiếng" title="Tắt/bật tiếng">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path class="vol-waves" d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="vol-waves" d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="vol-x" x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="vol-x" x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
