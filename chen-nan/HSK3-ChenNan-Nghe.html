@@ -46,6 +46,12 @@ body.hide-trans .story-trans { display: none; }
 .progress-fill { height: 100%; width: 0; background: #ff0000; border-radius: 5px; position: relative; }
 .progress-fill::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: #ff0000; }
 .ctrl-row { display: flex; align-items: center; gap: 4px; }
+.ctrl-row.top-row { justify-content: flex-start; margin-bottom: 6px; }
+.vol-btn { padding: 0 2px; }
+.vol-btn .vol-x { display: none; }
+.vol-btn.muted .vol-waves { display: none; }
+.vol-btn.muted .vol-x { display: block; }
+.vol-btn.muted { opacity: .6; }
 .ctrl-btn { background: none; border: none; color: #fff; font-size: 14px; font-weight: 600; padding: 7px 9px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .ctrl-btn:hover { background: rgba(255, 255, 255, .18); }
 .ctrl-btn.active { color: #facc15; }
@@ -142,11 +148,16 @@ body.learn-words #word-strip { display: flex; }
         <div class="story-trans" id="sub-vi"></div>
       </div>
       <div class="controls">
+        <div class="ctrl-row top-row">
+          <button class="ctrl-btn" id="play-btn" aria-label="Phát / tạm dừng"><span class="icon">▶</span></button>
+          <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">6:13</span></span></span>
+        </div>
         <div class="progress" id="progress"><div class="progress-fill" id="progress-fill"></div></div>
         <div class="ctrl-row">
-          <button class="ctrl-btn" id="play-btn" aria-label="Phát / tạm dừng"><span class="icon">▶</span></button>
+          <button class="ctrl-btn vol-btn" id="vol-btn" aria-label="Tắt/bật tiếng" title="Tắt/bật tiếng">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path class="vol-waves" d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="vol-waves" d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="vol-x" x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="vol-x" x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
           <input class="vol" id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng">
-          <span class="time"><span id="cur-time">0:00</span><span class="dur-sep"> / <span id="dur-time">6:13</span></span></span>
           <span class="spacer"></span>
           <button class="ctrl-btn" id="speed-btn" title="Tốc độ">1×</button>
           <button class="ctrl-btn" id="font-minus" title="Chữ nhỏ hơn">A−</button>
@@ -278,7 +289,14 @@ player.addEventListener('play', function() { setPlayingUI(true); });
 player.addEventListener('pause', function() { setPlayingUI(false); });
 player.addEventListener('loadedmetadata', function() { durTimeEl.textContent = fmt(player.duration); });
 
-document.getElementById('vol').addEventListener('input', function(e) { player.volume = parseFloat(e.target.value); });
+var volSlider = document.getElementById('vol');
+var volBtn = document.getElementById('vol-btn');
+var lastVol = 1;
+volBtn.addEventListener('click', function() {
+  if (player.muted || player.volume === 0) { player.muted = false; player.volume = lastVol || 1; volSlider.value = player.volume; volBtn.classList.remove('muted'); }
+  else { lastVol = player.volume || 1; player.muted = true; volBtn.classList.add('muted'); }
+});
+volSlider.addEventListener('input', function(e) { player.volume = parseFloat(e.target.value); player.muted = player.volume === 0; volBtn.classList.toggle('muted', player.muted); if (player.volume > 0) lastVol = player.volume; });
 
 document.getElementById('progress').addEventListener('click', function(e) {
   var r = e.currentTarget.getBoundingClientRect();
