@@ -135,6 +135,8 @@ body.learn-words #word-strip { display: flex; }
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene4.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene6.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene7.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene13.jpg')"></div>
+  <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene14.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene8.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene9.jpg')"></div>
   <div class="scene" style="background-image: linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.32)), url('04-scene10.jpg')"></div>
@@ -535,7 +537,7 @@ var stageEl = document.getElementById('stage');
 var subBarEl = document.getElementById('subtitle');
 if (subSlotEl && subBarEl && subBarEl.parentNode !== subSlotEl) subSlotEl.appendChild(subBarEl);
 
-var SCENE_TIMES = [0.0, 9.32, 16.06, 22.16, 24.8, 33.4, 44.16, 82.26, 87.44, 91.9, 125.64, 131.64];
+var SCENE_TIMES = [0.0, 9.32, 16.06, 22.16, 24.8, 33.4, 44.16, 53.88, 66.06, 82.26, 87.44, 91.9, 125.64, 131.64];
 var sceneEls = document.querySelectorAll('#scene-bg .scene');
 var activeSceneBg = 0;
 function updateSceneBg(t) {
